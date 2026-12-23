@@ -1,0 +1,10 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Excluded per user request (keep local only, do not push to GitHub)
+docs/MEMBER2_PRESENTATION_SLIDES_AND_SCRIPT.md

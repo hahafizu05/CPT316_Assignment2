@@ -1,0 +1,383 @@
+{
+  "$defs": {
+    "ActuatorCommandSchema": {
+      "description": "Actionable control command returned to Node-RED for downstream routing.",
+      "properties": {
+        "actuator_id": {
+          "title": "Actuator Id",
+          "type": "string"
+        },
+        "actuator_type": {
+          "enum": [
+            "DRIP_IRRIGATION",
+            "MICRO_MIST_COOLER",
+            "FERTIGATION_DOSER"
+          ],
+          "title": "Actuator Type",
+          "type": "string"
+        },
+        "action": {
+          "description": "Discrete command verb for Node-RED switch routing (e.g., 'IRRIGATE', 'STANDBY', 'MIST_ON', 'DOSE_NUTRIENTS').",
+          "title": "Action",
+          "type": "string"
+        },
+        "is_active": {
+          "title": "Is Active",
+          "type": "boolean"
+        },
+        "duty_cycle_pct": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Duty Cycle Pct",
+          "type": "number"
+        },
+        "duration_seconds": {
+          "minimum": 0,
+          "title": "Duration Seconds",
+          "type": "integer"
+        },
+        "estimated_resource_amount": {
+          "description": "Estimated water volume (Liters) or nutrient dose (mL) for this cycle.",
+          "minimum": 0.0,
+          "title": "Estimated Resource Amount",
+          "type": "number"
+        },
+        "resource_unit": {
+          "enum": [
+            "L",
+            "mL",
+            "none"
+          ],
+          "title": "Resource Unit",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "actuator_id",
+        "actuator_type",
+        "action",
+        "is_active",
+        "duty_cycle_pct",
+        "duration_seconds",
+        "estimated_resource_amount",
+        "resource_unit",
+        "reason"
+      ],
+      "title": "ActuatorCommandSchema",
+      "type": "object"
+    },
+    "AlertSchema": {
+      "description": "Structured agronomic or hardware fault alert for Node-RED and Dashboard UI.",
+      "properties": {
+        "code": {
+          "examples": [
+            "HIGH_VPD_HEAT_STRESS"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "INFO",
+            "WARNING",
+            "CRITICAL"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "IRRIGATION",
+            "CLIMATE",
+            "NUTRIENT",
+            "HARDWARE"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "recommended_action": {
+          "title": "Recommended Action",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "category",
+        "message",
+        "recommended_action"
+      ],
+      "title": "AlertSchema",
+      "type": "object"
+    },
+    "ComputedAgronomicMetricsSchema": {
+      "description": "Derived agronomic metrics computed by the OOP backend.",
+      "properties": {
+        "vapor_pressure_deficit_kpa": {
+          "description": "Calculated atmospheric Vapor Pressure Deficit (VPD) in kPa.",
+          "title": "Vapor Pressure Deficit Kpa",
+          "type": "number"
+        },
+        "moisture_trend_delta_pct": {
+          "description": "Recent soil moisture change rate relative to moving window.",
+          "title": "Moisture Trend Delta Pct",
+          "type": "number"
+        },
+        "crop_health_index": {
+          "description": "Composite 0-100 agronomic health index computed polymorphically by CropProfile.",
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Crop Health Index",
+          "type": "number"
+        },
+        "evapotranspiration_stress_level": {
+          "enum": [
+            "LOW",
+            "MODERATE",
+            "HIGH",
+            "EXTREME"
+          ],
+          "title": "Evapotranspiration Stress Level",
+          "type": "string"
+        }
+      },
+      "required": [
+        "vapor_pressure_deficit_kpa",
+        "moisture_trend_delta_pct",
+        "crop_health_index",
+        "evapotranspiration_stress_level"
+      ],
+      "title": "ComputedAgronomicMetricsSchema",
+      "type": "object"
+    },
+    "PersistenceRecordSchema": {
+      "description": "Flat relational-friendly summary tailored for Member 3's SQL database & UI charts.",
+      "properties": {
+        "zone_id": {
+          "title": "Zone Id",
+          "type": "string"
+        },
+        "crop_name": {
+          "title": "Crop Name",
+          "type": "string"
+        },
+        "recorded_at": {
+          "format": "date-time",
+          "title": "Recorded At",
+          "type": "string"
+        },
+        "soil_moisture_pct": {
+          "title": "Soil Moisture Pct",
+          "type": "number"
+        },
+        "ambient_temp_c": {
+          "title": "Ambient Temp C",
+          "type": "number"
+        },
+        "relative_humidity_pct": {
+          "title": "Relative Humidity Pct",
+          "type": "number"
+        },
+        "vpd_kpa": {
+          "title": "Vpd Kpa",
+          "type": "number"
+        },
+        "soil_ph": {
+          "title": "Soil Ph",
+          "type": "number"
+        },
+        "ec_ms": {
+          "title": "Ec Ms",
+          "type": "number"
+        },
+        "light_lux": {
+          "title": "Light Lux",
+          "type": "number"
+        },
+        "crop_health_index": {
+          "title": "Crop Health Index",
+          "type": "number"
+        },
+        "irrigation_active": {
+          "title": "Irrigation Active",
+          "type": "boolean"
+        },
+        "water_dispensed_liters": {
+          "title": "Water Dispensed Liters",
+          "type": "number"
+        },
+        "overall_status": {
+          "enum": [
+            "OPTIMAL",
+            "ATTENTION_REQUIRED",
+            "CRITICAL_ACTION"
+          ],
+          "title": "Overall Status",
+          "type": "string"
+        },
+        "alert_count": {
+          "title": "Alert Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "zone_id",
+        "crop_name",
+        "recorded_at",
+        "soil_moisture_pct",
+        "ambient_temp_c",
+        "relative_humidity_pct",
+        "vpd_kpa",
+        "soil_ph",
+        "ec_ms",
+        "light_lux",
+        "crop_health_index",
+        "irrigation_active",
+        "water_dispensed_liters",
+        "overall_status",
+        "alert_count"
+      ],
+      "title": "PersistenceRecordSchema",
+      "type": "object"
+    },
+    "SensorSnapshotSchema": {
+      "description": "Serialized state of an encapsulated Sensor object.",
+      "properties": {
+        "sensor_id": {
+          "title": "Sensor Id",
+          "type": "string"
+        },
+        "sensor_type": {
+          "title": "Sensor Type",
+          "type": "string"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "current_value": {
+          "title": "Current Value",
+          "type": "number"
+        },
+        "trend_delta": {
+          "description": "Difference between latest reading and sliding-window historical mean.",
+          "title": "Trend Delta",
+          "type": "number"
+        },
+        "status": {
+          "enum": [
+            "OK",
+            "FAULT"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "secondary_metrics": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Secondary Metrics",
+          "type": "object"
+        }
+      },
+      "required": [
+        "sensor_id",
+        "sensor_type",
+        "unit",
+        "current_value",
+        "trend_delta",
+        "status"
+      ],
+      "title": "SensorSnapshotSchema",
+      "type": "object"
+    }
+  },
+  "description": "Outbound JSON contract returned to Member 1 (Node-RED) and Member 3 (SQL/Dashboard).",
+  "properties": {
+    "zone_id": {
+      "title": "Zone Id",
+      "type": "string"
+    },
+    "zone_name": {
+      "title": "Zone Name",
+      "type": "string"
+    },
+    "crop_profile": {
+      "title": "Crop Profile",
+      "type": "string"
+    },
+    "growth_stage": {
+      "title": "Growth Stage",
+      "type": "string"
+    },
+    "source": {
+      "title": "Source",
+      "type": "string"
+    },
+    "evaluated_at": {
+      "format": "date-time",
+      "title": "Evaluated At",
+      "type": "string"
+    },
+    "overall_status": {
+      "enum": [
+        "OPTIMAL",
+        "ATTENTION_REQUIRED",
+        "CRITICAL_ACTION"
+      ],
+      "title": "Overall Status",
+      "type": "string"
+    },
+    "agronomic_metrics": {
+      "$ref": "#/$defs/ComputedAgronomicMetricsSchema"
+    },
+    "actuator_commands": {
+      "items": {
+        "$ref": "#/$defs/ActuatorCommandSchema"
+      },
+      "title": "Actuator Commands",
+      "type": "array"
+    },
+    "alerts": {
+      "items": {
+        "$ref": "#/$defs/AlertSchema"
+      },
+      "title": "Alerts",
+      "type": "array"
+    },
+    "sensor_snapshots": {
+      "additionalProperties": {
+        "$ref": "#/$defs/SensorSnapshotSchema"
+      },
+      "title": "Sensor Snapshots",
+      "type": "object"
+    },
+    "persistence_record": {
+      "$ref": "#/$defs/PersistenceRecordSchema"
+    }
+  },
+  "required": [
+    "zone_id",
+    "zone_name",
+    "crop_profile",
+    "growth_stage",
+    "source",
+    "evaluated_at",
+    "overall_status",
+    "agronomic_metrics",
+    "actuator_commands",
+    "alerts",
+    "sensor_snapshots",
+    "persistence_record"
+  ],
+  "title": "TelemetryEvaluationResponse",
+  "type": "object"
+}

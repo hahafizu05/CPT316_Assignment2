@@ -1,0 +1,117 @@
+{
+  "$defs": {
+    "TelemetryReadingsPayload": {
+      "additionalProperties": false,
+      "description": "Raw environmental and soil telemetry values sent from Node-RED.",
+      "properties": {
+        "soil_moisture_pct": {
+          "description": "Volumetric soil water content percentage (expected physical range: 0.0 - 100.0).",
+          "examples": [
+            41.5
+          ],
+          "title": "Soil Moisture Pct",
+          "type": "number"
+        },
+        "ambient_temp_c": {
+          "description": "Ambient air temperature in degrees Celsius (expected physical range: -10.0 - 65.0).",
+          "examples": [
+            33.4
+          ],
+          "title": "Ambient Temp C",
+          "type": "number"
+        },
+        "relative_humidity_pct": {
+          "description": "Ambient relative humidity percentage (expected physical range: 0.0 - 100.0).",
+          "examples": [
+            52.0
+          ],
+          "title": "Relative Humidity Pct",
+          "type": "number"
+        },
+        "soil_ph": {
+          "description": "Soil or substrate pH level (expected physical range: 0.0 - 14.0).",
+          "examples": [
+            6.3
+          ],
+          "title": "Soil Ph",
+          "type": "number"
+        },
+        "electrical_conductivity_ms": {
+          "description": "Soil/nutrient electrical conductivity in mS/cm (expected physical range: 0.0 - 15.0).",
+          "examples": [
+            1.85
+          ],
+          "title": "Electrical Conductivity Ms",
+          "type": "number"
+        },
+        "light_intensity_lux": {
+          "description": "Photosynthetic solar/grow-light illuminance in Lux (expected physical range: 0.0 - 150000.0).",
+          "examples": [
+            42500.0
+          ],
+          "title": "Light Intensity Lux",
+          "type": "number"
+        }
+      },
+      "required": [
+        "soil_moisture_pct",
+        "ambient_temp_c",
+        "relative_humidity_pct",
+        "soil_ph",
+        "electrical_conductivity_ms",
+        "light_intensity_lux"
+      ],
+      "title": "TelemetryReadingsPayload",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Inbound JSON contract from Member 1 (Node-RED HTTP Request node).",
+  "properties": {
+    "zone_id": {
+      "description": "Unique identifier of the target smart farm zone (e.g., 'zone-a', 'zone-b', 'zone-c').",
+      "examples": [
+        "zone-b"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Zone Id",
+      "type": "string"
+    },
+    "source": {
+      "default": "node-red-gateway",
+      "description": "Identifier of the upstream publisher (e.g., 'node-red-gateway', 'cpp-sensor-sim').",
+      "examples": [
+        "node-red-gateway"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "timestamp": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "ISO-8601 UTC reading timestamp. Defaults to backend UTC clock if omitted.",
+      "examples": [
+        "2026-12-23T14:30:00Z"
+      ],
+      "title": "Timestamp"
+    },
+    "readings": {
+      "$ref": "#/$defs/TelemetryReadingsPayload"
+    }
+  },
+  "required": [
+    "zone_id",
+    "readings"
+  ],
+  "title": "TelemetryEvaluateRequest",
+  "type": "object"
+}
