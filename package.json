@@ -7,8 +7,8 @@
     },
     "node-red": {
         "settings": {
-            "flowFile": "nodered/flows.json",
-            "credentialsFile": "nodered/flows_cred.json"
+            "flowFile": "nodered/flows (1).json",
+            "credentialsFile": "nodered/flows (1)_cred.json"
         }
     }
 }

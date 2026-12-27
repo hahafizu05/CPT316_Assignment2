@@ -481,7 +481,11 @@
         "name": "Route OOP Decision (JS)",
         "func": "const res = msg.payload;\n\nif (msg.statusCode && msg.statusCode !== 200) {\n    node.error(\"Python backend returned HTTP \" + msg.statusCode, msg);\n    return [null, null, null];\n}\n\nconst actuatorMsg = {\n    topic: `farm/${res.zone_id}/actuators`,\n    payload: res.actuator_commands\n};\n\nconst alertMsg = res.overall_status === \"CRITICAL_ACTION\"\n    ? { topic: `farm/${res.zone_id}/alerts`, payload: res.alerts }\n    : null;\n\nconst dbAndUiMsg = {\n    topic: `farm/${res.zone_id}/persistence`,\n    payload: res.persistence_record,\n    full_evaluation: res\n};\n\nreturn [actuatorMsg, alertMsg, dbAndUiMsg];",
         "outputs": 3,
+        "timeout": "",
         "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
         "x": 950,
         "y": 250,
         "wires": [
@@ -1119,8 +1123,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 1230,
-        "y": 410,
+        "x": 1240,
+        "y": 460,
         "wires": [
             [
                 "sfui_status_a"
