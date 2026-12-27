@@ -139,7 +139,7 @@ class TestOOPDomainPrinciples(unittest.TestCase):
 
 
 class TestFastAPINodeRedEndpoints(unittest.TestCase):
-    """Tests HTTP/REST endpoints used by Member 1 (Node-RED) and Member 3 (UI/DB)."""
+    """Tests HTTP/REST endpoints used by Member 1 (Node-RED) and Member 3 (Java 17 Analytics & Dashboard UI)."""
 
     def setUp(self) -> None:
         self.client = TestClient(create_app())
@@ -230,6 +230,110 @@ class TestFastAPINodeRedEndpoints(unittest.TestCase):
     def test_unknown_zone_returns_404(self) -> None:
         resp = self.client.get("/api/v1/zones/zone-unknown")
         self.assertEqual(resp.status_code, 404)
+
+
+class TestJava17FunctionalAnalyticsIntegration(unittest.TestCase):
+    """End-to-end cross-language tests: Python OOP FastAPI -> Java 17 Functional Stream Microservice."""
+
+    def setUp(self) -> None:
+        import json as _json
+        import socket as _socket
+        import subprocess as _subprocess
+        import time as _time
+        import urllib.request as _urllib_request
+        from pathlib import Path as _Path
+
+        self._json = _json
+        self._subprocess = _subprocess
+        self._time = _time
+        self._urllib_request = _urllib_request
+        self.project_root = _Path(__file__).resolve().parent.parent
+        self.java_bin = self.project_root / "java_analytics" / "bin"
+        self.java_src = self.project_root / "java_analytics" / "src" / "farm" / "analytics"
+        if not (self.java_bin / "farm" / "analytics" / "FarmAnalyticsServer.class").exists():
+            self.java_bin.mkdir(parents=True, exist_ok=True)
+            _subprocess.run(
+                [
+                    "javac",
+                    "--release",
+                    "17",
+                    "-d",
+                    str(self.java_bin),
+                    str(self.java_src / "FarmAnalyticsEngine.java"),
+                    str(self.java_src / "FarmAnalyticsServer.java"),
+                ],
+                check=True,
+            )
+        self.client = TestClient(create_app())
+
+        # Pick an ephemeral free TCP port for the live Java 17 microservice
+        with _socket.socket(_socket.AF_INET, _socket.SOCK_STREAM) as s:
+            s.bind(("127.0.0.1", 0))
+            self.port = s.getsockname()[1]
+
+        self.java_proc = _subprocess.Popen(
+            [
+                "java",
+                "-cp",
+                str(self.java_bin),
+                "farm.analytics.FarmAnalyticsServer",
+                "--host",
+                "127.0.0.1",
+                "--port",
+                str(self.port),
+            ],
+            stdout=_subprocess.DEVNULL,
+            stderr=_subprocess.DEVNULL,
+        )
+
+        # Wait for Java 17 HttpServer readiness
+        health_url = f"http://127.0.0.1:{self.port}/api/v1/analytics/health"
+        for _ in range(30):
+            try:
+                with _urllib_request.urlopen(health_url, timeout=0.5) as r:
+                    if r.status == 200:
+                        break
+            except Exception:
+                _time.sleep(0.1)
+
+    def tearDown(self) -> None:
+        if self.java_proc.poll() is None:
+            self.java_proc.terminate()
+            try:
+                self.java_proc.wait(timeout=3)
+            except Exception:
+                self.java_proc.kill()
+
+    def test_python_oop_to_java17_functional_stream_pipeline(self) -> None:
+        scenarios = [
+            ("zone-a", "normal"),
+            ("zone-b", "drought_heatwave"),
+            ("zone-c", "overwatering"),
+        ]
+
+        last_java_summary = {}
+        for zone_id, scenario in scenarios:
+            py_resp = self.client.post(
+                "/api/v1/simulation/tick",
+                json={"zone_id": zone_id, "scenario": scenario},
+            )
+            self.assertEqual(py_resp.status_code, 200)
+            persistence_record = py_resp.json()["persistence_record"]
+
+            req = self._urllib_request.Request(
+                f"http://127.0.0.1:{self.port}/api/v1/analytics/ingest",
+                data=self._json.dumps(persistence_record).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with self._urllib_request.urlopen(req, timeout=2.0) as java_resp:
+                self.assertEqual(java_resp.status, 200)
+                last_java_summary = self._json.loads(java_resp.read().decode("utf-8"))
+
+        self.assertEqual(last_java_summary["total_events_processed"], 3)
+        self.assertEqual(last_java_summary["active_zones_count"], 3)
+        self.assertGreater(last_java_summary["farm_total_water_liters"], 0.0)
+        self.assertEqual(len(last_java_summary["zone_summaries"]), 3)
 
 
 if __name__ == "__main__":

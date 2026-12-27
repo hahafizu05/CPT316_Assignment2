@@ -10,7 +10,7 @@ Usage:
   2. Run standalone OOP console demonstration across crops & scenarios:
        python -m backend.main --demo
 
-  3. Export formal JSON Schemas for Member 1 (Node-RED) and Member 3 (SQL/UI):
+  3. Export formal JSON Schemas for Member 1 (Node-RED) and Member 3 (Java 17 / Dashboard UI):
        python -m backend.main --export-schemas
 """
 
@@ -18,7 +18,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import signal
+import socket
+import subprocess
 import sys
+import time
+import urllib.request
 from pathlib import Path
 
 # Allow running directly as `python backend/main.py` or `python main.py`
@@ -115,6 +121,100 @@ def export_json_schemas(output_dir: Path) -> None:
     print(f"Exported response schema -> {resp_path}")
 
 
+def _release_stale_backend_on_port(port: int) -> None:
+    """If an older instance of this Smart Farming backend is holding `port`, stop it cleanly."""
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=0.4):
+            pass
+    except OSError:
+        return  # Port is already free
+
+    # Verify the existing listener is our own Smart Farming backend before stopping it
+    is_our_service = False
+    pids: set[int] = set()
+    try:
+        with urllib.request.urlopen(
+            f"http://127.0.0.1:{port}/api/v1/health", timeout=1.0
+        ) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+            is_our_service = (
+                payload.get("service") == "smart-farming-python-oop-backend"
+            )
+            reported_pid = payload.get("pid")
+            if isinstance(reported_pid, int) and reported_pid > 4:
+                pids.add(reported_pid)
+    except Exception:
+        is_our_service = False
+
+    if not is_our_service:
+        print(
+            f"[WARNING] Port {port} is already in use by another program. "
+            f"Pass a different port (e.g. --port 8001) or close that program."
+        )
+        return
+
+    if not pids and os.name == "nt":
+        # Fallback for older server instances that did not yet expose `pid` in /health
+        ps_proc = subprocess.run(
+            [
+                "powershell",
+                "-NoProfile",
+                "-Command",
+                f"Get-NetTCPConnection -LocalPort {port} -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        for token in ps_proc.stdout.split():
+            try:
+                pid = int(token.strip())
+                if pid > 4 and pid != os.getpid():
+                    pids.add(pid)
+            except ValueError:
+                continue
+
+    if not pids and os.name == "nt":
+        proc = subprocess.run(
+            ["netstat", "-ano", "-p", "tcp"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        suffix = f":{port}"
+        for line in proc.stdout.splitlines():
+            parts = line.split()
+            if (
+                len(parts) >= 5
+                and parts[1].endswith(suffix)
+                and parts[3].upper() == "LISTENING"
+            ):
+                try:
+                    pid = int(parts[4])
+                    if pid > 4 and pid != os.getpid():
+                        pids.add(pid)
+                except ValueError:
+                    continue
+
+    if pids:
+        print(
+            f"[Auto-Restart] Stopping previous Smart Farming backend on port {port} "
+            f"(PID: {', '.join(str(p) for p in sorted(pids))})..."
+        )
+        for pid in pids:
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except OSError:
+                pass
+
+        for _ in range(25):
+            try:
+                with socket.create_connection(("127.0.0.1", port), timeout=0.15):
+                    time.sleep(0.1)
+            except OSError:
+                break
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="CPT316 Smart Farming Python OOP Backend (Member 2)"
@@ -147,10 +247,14 @@ def main() -> None:
         run_cli_demo()
         return
 
+    _release_stale_backend_on_port(args.port)
+
+    browser_host = "127.0.0.1" if args.host == "0.0.0.0" else args.host
     print(
-        f"Starting CPT316 Smart Farming OOP Backend on http://{args.host}:{args.port}"
+        f"Starting CPT316 Smart Farming OOP Backend (bound to {args.host}:{args.port})"
     )
-    print(f"Interactive OpenAPI / Swagger UI: http://{args.host}:{args.port}/docs")
+    print(f"Health Check URL                : http://{browser_host}:{args.port}/api/v1/health")
+    print(f"Interactive OpenAPI / Swagger UI: http://{browser_host}:{args.port}/docs")
     uvicorn.run("backend.app:app", host=args.host, port=args.port, reload=False)
 
 

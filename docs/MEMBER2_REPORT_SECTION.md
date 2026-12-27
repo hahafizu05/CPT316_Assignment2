@@ -1,6 +1,6 @@
 # Section 3: Core Backend / Second Platform Design, Implementation & Paradigm Analysis (Member 2)
 
-> **Integration Note for Member 4 (Report Compiler):** This section is ready to drop directly into the group PDF report following Member 1's *System Architecture & Node-RED Flow Design* section and preceding Member 3's *Data Persistence, Third Language & Dashboard UI* section. All code snippets correspond verbatim to the submitted `backend/` Python package.
+> **Integration Note for Member 4 (Report Compiler):** This section is ready to drop directly into the group PDF report following Member 1's *System Architecture & Node-RED Flow Design* section and preceding Member 3's *Java 17 Functional Stream Analytics & Dashboard UI* section. All code snippets correspond verbatim to the submitted `backend/` Python package.
 
 ---
 
@@ -18,7 +18,7 @@ sequenceDiagram
     participant NR as Node-RED Gateway (JS / Flow-Based)
     participant API as FastAPI REST Layer (Pydantic v2)
     participant Zone as FarmZone & OOP Domain Objects (Python)
-    participant DBUI as SQL Database & Dashboard (Member 3)
+    participant JavaUI as Java 17 Functional Analytics & Dashboard (Member 3)
 
     Sim->>NR: Raw environmental readings (Event trigger)
     NR->>API: POST /api/v1/telemetry/evaluate (JSON Request)
@@ -31,11 +31,11 @@ sequenceDiagram
     Zone-->>API: TelemetryEvaluationResponse object
     API-->>NR: HTTP 200 JSON (commands, alerts, persistence_record)
     NR->>NR: Event-driven Switch routing on overall_status & actions
-    NR->>DBUI: Forward persistence_record to SQL & update live UI gauges
+    NR->>JavaUI: Forward persistence_record to Java 17 Stream Service & update live UI gauges
 ```
 
 The Node-RED $\leftrightarrow$ Python integration contract operates across four primary REST endpoints on `http://127.0.0.1:8000`:
-1. **`POST /api/v1/telemetry/evaluate`**: Accepts a structured JSON payload (`zone_id`, `source`, `timestamp`, and six environmental channels), mutates the target `FarmZone` object's encapsulated sensor states, executes polymorphic crop and actuator evaluations, and returns actionable `actuator_commands`, `alerts`, `agronomic_metrics`, and a relational-ready `persistence_record`.
+1. **`POST /api/v1/telemetry/evaluate`**: Accepts a structured JSON payload (`zone_id`, `source`, `timestamp`, and six environmental channels), mutates the target `FarmZone` object's encapsulated sensor states, executes polymorphic crop and actuator evaluations, and returns actionable `actuator_commands`, `alerts`, `agronomic_metrics`, and a flat analytics-ready `persistence_record`.
 2. **`POST /api/v1/simulation/tick`**: Invokes the OOP `MockTelemetrySimulator` class to synthesize realistic diurnal weather curves or stress presets (`normal`, `drought_heatwave`, `overwatering`, `nutrient_acidic_drift`, `sensor_fault`) and routes them through the identical evaluation pipeline for reliable live demonstration.
 3. **`PUT /api/v1/zones/{zone_id}/crop`**: Swaps a zone's active `CropProfile` instance at runtime without restarting either platform, demonstrating dynamic runtime polymorphism.
 4. **`GET /api/v1/zones` & `GET /api/v1/health`**: Supply initial zone metadata, optimal crop thresholds, and heartbeat telemetry to Node-RED and Member 3's dashboard.
@@ -255,13 +255,13 @@ Selecting the optimal programming language and paradigm for the Smart Farming se
 
 ### 3.4.1 Programming Language Design & Implementation Comparison
 
-| Evaluation Dimension | Python 3 (CPython 3.14 + FastAPI) *[Selected]* | C++ (GCC / Clang Native) | JavaScript (Node.js V8 / Node-RED) |
+| Evaluation Dimension | Python 3 (CPython 3.14 + FastAPI) *[Core OOP Engine]* | Java 17 (HotSpot JVM) *[Functional Analytics]* | JavaScript (Node.js V8 / Node-RED) *[IoT Gateway]* |
 | :--- | :--- | :--- | :--- |
-| **Type System & Safety** | **Dynamic strong typing** augmented by optional static PEP 484 type hints and **Pydantic v2** Rust-backed runtime JSON validation. | **Static compile-time strong typing** with templates; catches type mismatches prior to deployment but requires verbose JSON serialization boilerplate. | **Dynamic weak typing** (implicit type coercion hazards such as `"40" + 5 === "405"` in arithmetic telemetry calculations). |
-| **Execution Model** | Source compiled to bytecode (`.pyc`) interpreted on the CPython VM with a Global Interpreter Lock (GIL). | Ahead-of-Time (AOT) compiled directly to native machine instructions with zero VM overhead. | Just-in-Time (JIT) compiled via V8 engine on a single-threaded non-blocking event loop. |
-| **Memory Management** | Automatic reference counting + generational cycle-detecting garbage collector; eliminates memory leaks and buffer overflows. | Deterministic RAII / smart pointers / manual allocation; maximal memory efficiency (`<2 KB` SRAM possible) at higher developer complexity. | Automatic V8 generational mark-and-sweep garbage collection. |
-| **JSON & Web API Ergonomics** | Native dictionary/model mapping via FastAPI & Pydantic; automatic OpenAPI 3.1 schema generation in minimal LOC. | Requires third-party libraries (`nlohmann/json`, `Crow`/`Boost.Beast`) and manual schema synchronization. | Native JSON support, though class invariants and deep schema contracts require external libraries (`Zod`/`Joi`). |
-| **Scientific & Agronomic Ecosystem** | Industry-standard ecosystem for agronomy, data science, and future ML yield forecasting (`math`, `NumPy`, `scikit-learn`). | Dominant in bare-metal sensor firmware (ESP32/Arduino) and hard real-time robotics, not rapid REST business logic. | Dominant in I/O orchestration, web dashboards, and event-driven IoT gateways. |
+| **Type System & Safety** | **Dynamic strong typing** augmented by optional static PEP 484 type hints and **Pydantic v2** Rust-backed runtime JSON validation. | **Static compile-time nominal typing** with immutable `record`s; catches type errors at `javac` compile time before deployment. | **Dynamic weak typing** (implicit type coercion hazards such as `"40" + 5 === "405"` in arithmetic telemetry calculations). |
+| **Execution Model** | Source compiled to bytecode (`.pyc`) interpreted on the CPython VM with a Global Interpreter Lock (GIL). | Compiled to JVM bytecode (`.class`) and **Just-in-Time (JIT)** optimized to native machine code by HotSpot with true OS multi-threading. | Just-in-Time (JIT) compiled via V8 engine on a single-threaded non-blocking event loop. |
+| **Memory Management** | Automatic reference counting + generational cycle-detecting garbage collector; eliminates memory leaks and buffer overflows. | Generational G1 Garbage Collector tuned for high-throughput concurrent stream allocation and short-lived immutable `record` objects. | Automatic V8 generational mark-and-sweep garbage collection. |
+| **JSON & Web API Ergonomics** | Native dictionary/model mapping via FastAPI & Pydantic; automatic OpenAPI 3.1 schema generation in minimal LOC. | Built-in `com.sun.net.httpserver.HttpServer` & `Stream` pipelines with strong compile-time contract guarantees. | Native JSON support, though class invariants and deep schema contracts require external libraries (`Zod`/`Joi`). |
+| **Scientific & Agronomic Ecosystem** | Industry-standard ecosystem for agronomy, data science, and future ML yield forecasting (`math`, `NumPy`, `scikit-learn`). | Industry-standard for concurrent enterprise stream aggregation, rolling KPIs, and cross-platform JVM portability. | Dominant in I/O orchestration, web dashboards, and event-driven IoT gateways. |
 
 ### 3.4.2 Programming Paradigm Comparison for Smart Farming
 
@@ -270,7 +270,7 @@ Selecting the optimal programming language and paradigm for the Smart Farming se
 | **Object-Oriented Programming (OOP)** *[Selected for Python Backend]* | Stateful objects combining encapsulated attributes with polymorphic methods (`FarmZone`, `CropProfile`, `Sensor`). | Maps 1-to-1 onto physical farm topologies; isolates per-zone sliding histories; allows adding new crop species via inheritance/polymorphism (Open/Closed Principle). | Adds class hierarchy ceremony for trivial stateless data transformations or simple wire-level message forwarding. |
 | **Flow-Based / Event-Driven** *[Used in Node-RED by Member 1]* | Asynchronous message streams (`msg.payload`) routed across black-box processing nodes. | Visualizes IoT ingestion pipelines intuitively; excels at decoupling timers, HTTP bridges, notifications, and UI updates. | **Poor stateful scaling:** maintaining per-zone sliding buffers, cross-sensor safety interlocks, and multi-crop hierarchies via Node-RED `flow.context` globals leads to race conditions and brittle spaghetti flows. |
 | **Procedural Programming** (e.g., C / flat scripts) | Sequential procedures operating on passive global or passed structs/dictionaries. | Low cognitive overhead for small single-sensor microcontroller polling loops. | **Violates modularity at scale:** adding a fourth crop forces modification of every `if/elif` block across irrigation, cooling, nutrient dosing, and health-scoring functions. |
-| **Pure Functional Programming** | Immutable values transformed by pure, side-effect-free higher-order functions. | Predictable transformations and easy unit testing of isolated mathematical formulas (e.g., Tetens VPD equation). | **Awkward entity lifecycle tracking:** modeling long-lived mutable physical hardware states (fault latches, cumulative water budgets, sliding deques) requires threading state monads/reducers through every API call. |
+| **Pure Functional Programming** *[Used in Java 17 Analytics by Member 3]* | Immutable `record` values transformed by pure, side-effect-free higher-order `Stream` functions (`filter -> map -> groupingBy -> reduce`). | Ideal for stateless rolling analytics, water-budget aggregation, and thread-safe KPI computation across zones. | **Awkward entity lifecycle tracking:** modeling long-lived mutable physical hardware states (fault latches, actuator duty cycles, sliding sensor deques) is far more natural in Python OOP. |
 
 ### 3.4.3 Critical Trade-Off Argumentation: Why Python + OOP Over C++ for the Core Backend?
 
@@ -278,7 +278,7 @@ A rigorous engineering evaluation must also examine **where Python + OOP is subo
 
 1. **Latency vs. Biological Timescales:** Compiled C++ executes numerical loops roughly $10\times\text{–}50\times$ faster than interpreted CPython bytecode and avoids GIL thread contention. In hard real-time domains—such as high-frequency motor PWM control ($<100\ \mu\text{s}$ deadlines) or bare-metal ESP32 microcontrollers constrained to $320\ \text{KB}$ SRAM—C++ is unequivocally superior (which is why C++ fits edge sensor firmware/simulation in the perception tier). However, in **agronomic decision-making**, soil volumetric water content, substrate pH, and canopy VPD evolve over **minutes to hours** ($60\text{–}3{,}600\ \text{s}$). Benchmark measurements on our FastAPI OOP backend show end-to-end JSON deserialization, VPD computation, polymorphic evaluation, and response serialization completing in **$\approx 1.5\text{–}3.0\ \text{ms}$**—over **$10{,}000\times$ faster** than physical solenoid actuation intervals. Trading $2\ \text{ms}$ of CPython interpreter overhead for memory safety, zero compilation friction, and automatic Pydantic JSON schema generation is therefore a highly rational engineering decision.
 2. **Synergistic Multi-Paradigm Partitioning:** By pairing **Node-RED's event-driven JavaScript flows** (handling asynchronous I/O, scheduling, and dashboard broadcasting) with **Python's stateful OOP backend** (encapsulating domain invariants and polymorphic crop rules), each paradigm operates strictly within its theoretical sweet spot. Node-RED flows remain clean, declarative, and stateless, while complex biological logic remains type-validated, unit-tested, and extensible in Python.
-3. **Future Extensibility:** Because `CropProfile` and `Sensor` establish clean abstract interfaces, upgrading a rule-based crop profile (e.g., `ChiliFertigationCrop`) to a machine-learning evapotranspiration model (`scikit-learn` or `PyTorch`) in a future iteration requires overriding only `evaluate_irrigation()` inside a new subclass—requiring **zero changes** to `FarmZone`, the FastAPI REST contract, Member 1's Node-RED flows, or Member 3's SQL schema.
+3. **Future Extensibility:** Because `CropProfile` and `Sensor` establish clean abstract interfaces, upgrading a rule-based crop profile (e.g., `ChiliFertigationCrop`) to a machine-learning evapotranspiration model (`scikit-learn` or `PyTorch`) in a future iteration requires overriding only `evaluate_irrigation()` inside a new subclass—requiring **zero changes** to `FarmZone`, the FastAPI REST contract, Member 1's Node-RED flows, or Member 3's Java 17 Functional Analytics contract and Dashboard UI.
 
 ---
 

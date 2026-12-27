@@ -1,91 +1,41 @@
-# CPT316 Assignment 2 — Smart Farming (Member 1 Deliverables)
+# CPT316 Assignment 2 — Smart Farming Node-RED Gateway & Dashboard (Members 1 & 3)
 
-**Role:** Member 1 — Node-RED & Integration Lead (JavaScript + Event-Driven / Flow-Based Programming)  
-**Scope:** Smart Farming Telemetry Gateway, Event-Driven Routing & HTTP/REST Integration Bridge  
-**Integration:** Connects upstream/simulated farm sensor events over HTTP/REST (`JSON`) to Member 2's Python OOP backend (`FastAPI`, Port `8000`) and routes structured outputs to actuators, critical alerts, and Member 3's SQL/Dashboard layer.
+**Roles:**
+- **Member 1:** Node-RED & Integration Lead (**JavaScript + Event-Driven / Flow-Based Programming**)
+- **Member 3:** Third Platform & Dashboard UI Lead (**Java 17 Functional Stream Analytics** + **FlowFuse Dashboard 2.0**)
 
----
-
-## Folder Structure
-
-```text
-nodered/
-├── flows.json    # Complete exported Node-RED flow ("Smart Farming Bridge" tab)
-└── README.md     # Setup, import, testing, and Member 3 integration guide
-```
+**Integration:** Connects live Dashboard demo controls and simulated farm sensor events over HTTP/REST (`JSON`) to Member 2's **Python OOP Backend** (`FastAPI`, Port `8000`), fans out actuator commands and critical alerts, updates real-time Dashboard gauges/charts, and streams evaluated telemetry records to Member 3's **Java 17 Functional Stream Analytics Microservice** (`Port 8081`) to render rolling per-zone & farm-wide KPIs.
 
 ---
 
-## Prerequisites
+## Quick Start: Running All 3 Platforms
 
-1. **Node.js (v18+ LTS)** and **Node-RED** installed:
-   ```bash
-   npm install -g --unsafe-perm node-red
-   ```
-2. **Member 2's Python OOP Backend** running on Port `8000` (from the repository root):
-   ```bash
-   pip install -r backend/requirements.txt
+1. **Terminal 1 — Python 3 OOP Core Backend (`Port 8000`):**
+   ```powershell
    python -m backend.main --host 0.0.0.0 --port 8000
    ```
-   Verify the backend is live at `http://127.0.0.1:8000/api/v1/health` (`"status": "UP"`).
-
----
-
-## Quick Start: Running & Importing the Flow
-
-1. **Start Node-RED** in a separate terminal:
-   ```bash
-   node-red
+2. **Terminal 2 — Java 17 Functional Stream Analytics (`Port 8081`):**
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File java_analytics/run_java.ps1
    ```
-2. Open the Node-RED editor in your browser at `http://127.0.0.1:1880`.
-3. Click the **Menu (`☰`)** in the top-right corner $\rightarrow$ **Import**.
-4. Click **select a file to import**, choose `nodered/flows.json`, and click **Import**.
-5. Click the red **Deploy** button in the top-right corner.
-6. Open the **Debug sidebar (`🐞`)** on the right (ensure it is **not paused**).
+3. **Terminal 3 — Node-RED & Live Dashboard (`Port 1880`):**
+   ```powershell
+   .\node_modules\.bin\node-red -u . nodered/flows.json
+   ```
+
+Open in your browser:
+- **Live Smart Farm Monitor Dashboard:** `http://127.0.0.1:1880/dashboard/farm`
+- **Node-RED Flow Editor:** `http://127.0.0.1:1880`
 
 ---
 
 ## Flow Architecture (`Smart Farming Bridge`)
 
-The flow implements a non-blocking **Event-Driven / Flow-Based** pipeline from left to right:
-
 | Stage | Node Name & Type | Responsibility |
 | :--- | :--- | :--- |
-| **Health Check** | `Check Python Backend Health` (`inject`) $\rightarrow$ `GET /api/v1/health` (`http request`) | Verifies live connectivity and registered farm zones (`zone-a`, `zone-b`, `zone-c`) on Port `8000`. |
-| **1. Sensor Ingestion** | 4 Scenario `inject` Nodes | Emits schema-compliant JSON sensor payloads (`soil_moisture_pct`, `ambient_temp_c`, `relative_humidity_pct`, `soil_ph`, `electrical_conductivity_ms`, `light_intensity_lux`). |
-| **2. Pre-Processing (JS)** | `Prepare Telemetry (JS)` (`function`) | Attaches `Content-Type: application/json`, defaults `source` to `"node-red-gateway"`, and stamps an ISO-8601 UTC `timestamp`. |
-| **3. HTTP/REST Bridge** | `POST Python OOP Engine` (`http request`) | Sends `POST http://127.0.0.1:8000/api/v1/telemetry/evaluate` and parses the JSON response from Member 2's `SmartFarmEngine`. |
-| **4. Event-Driven Router (JS)** | `Route OOP Decision (JS)` (`function`, 3 outputs) | Validates HTTP `200 OK` and splits the response into 3 decoupled event tracks:<br>• **Output 1 (`farm/{zone_id}/actuators`):** `actuator_commands`<br>• **Output 2 (`farm/{zone_id}/alerts`):** `alerts` *(fires **only** when `overall_status === "CRITICAL_ACTION"`)*<br>• **Output 3 (`farm/{zone_id}/persistence`):** Flat `persistence_record` + `full_evaluation` for Member 3 |
-| **5. Error Handling** | `Catch Bridge Errors` (`catch`) $\rightarrow$ `Bridge Error Log` (`debug`) | Captures HTTP timeouts, offline backend errors, or non-200 status codes without crashing the flow. |
-
----
-
-## Demo & Verification Scenarios
-
-Click each `inject` button in Node-RED and confirm the expected Debug output:
-
-| Inject Trigger | Target Zone & Crop | Expected `overall_status` | Outputs Fired |
-| :--- | :--- | :--- | :--- |
-| **Check Python Backend Health** | System (`GET /api/v1/health`) | `"UP"` | `Backend Health Status` |
-| **Zone A - Optimal Lettuce** | `zone-a` (`Butterhead Lettuce`) | `OPTIMAL` | Outputs 1 & 3 only *(Output 2 silent)* |
-| **Zone B - Drought & Heatwave** | `zone-b` (`Cili Kulai`) | `CRITICAL_ACTION` | All 3 outputs (`IRRIGATE`, `MIST_COOLING_ON`, `DOSE_AB_NUTRIENTS`, `CHILI_BLOSSOM_END_ROT_LOCKOUT`) |
-| **Zone C - Durian Waterlogging (81%)** | `zone-c` (`Musang King Durian`) | `CRITICAL_ACTION` | All 3 outputs (`VALVE_CLOSED`, `VENTILATE_DRY_ONLY`, `PHYTOPHTHORA_WATERLOGGING_RISK`) |
-| **Zone B - Sensor Fault (-18.5%)** | `zone-b` (`Cili Kulai`) | `CRITICAL_ACTION` | All 3 outputs (`SENSOR_FAULT_SOIL_MOISTURE`; drip valve locked safely off) |
-
----
-
-## Integration Notes for Member 3 (Database & Dashboard)
-
-**Output 3** of `Route OOP Decision (JS)` is pre-wired to emit Member 2's flat `persistence_record` on `msg.payload` (with the complete response also available on `msg.full_evaluation`):
-
-- **If using Node-RED Dashboard / SQLite nodes:** Wire directly from **Output 3** of `Route OOP Decision (JS)` into your SQLite insert node and Dashboard gauge/chart nodes.
-- **If using a separate web/SQL backend:** Wire **Output 3** into an `http request` (`POST`) node pointing to your ingestion endpoint.
-
----
-
-## Multi-Laptop Demo Note (LAN)
-
-If Node-RED and Member 2's Python backend run on **different laptops** during the live presentation:
-1. Connect both laptops to the same Wi-Fi/hotspot.
-2. Start Member 2's backend with `--host 0.0.0.0 --port 8000`.
-3. Update the URL in `GET /api/v1/health` and `POST Python OOP Engine` from `127.0.0.1` to Member 2's LAN IP address (e.g., `http://192.168.x.x:8000/...`) and click **Deploy**.
+| **Health Checks** | `Check Python Backend Health` & `Check Java 17 Analytics Health` | Verifies live HTTP connectivity to Python (`Port 8000`) and Java 17 (`Port 8081`). |
+| **1. Event Ingestion** | 4 Node-RED Scenario `inject` Nodes + Dashboard **Demo Controls** (`Zone`, `Auto demo`, `Normal`, `Heatwave`, `Overwatering`, `Acidic soil`, `Sensor fault`) | Emits environmental sensor payloads or scenario simulation ticks. |
+| **2. Python OOP Bridge** | `POST Python OOP Engine` (`/telemetry/evaluate`) & `POST Simulator Tick` (`/simulation/tick`) | Evaluates readings through Member 2's polymorphic `SmartFarmEngine`. |
+| **3. Event-Driven Router (JS)** | `Route OOP Decision (JS)` (`function`, 3 outputs) | Splits the OOP evaluation into 3 decoupled event streams:<br>• **Output 1 (`farm/{zone_id}/actuators`):** `actuator_commands`<br>• **Output 2 (`farm/{zone_id}/alerts`):** `alerts` *(fires **only** on `CRITICAL_ACTION`)*<br>• **Output 3 (`farm/{zone_id}/summary`):** Feeds `Dashboard Data (JS)` **and** `POST Java 17 Stream Analytics` |
+| **4. Java 17 Functional Analytics Bridge** | `POST Java 17 Stream Analytics` (`POST http://127.0.0.1:8081/api/v1/analytics/ingest`) + `Reset Analytics Window` (`POST /reset`) | Aggregates rolling per-zone averages, water budgets, and stability scores via Java 17 `record`s + `Stream` pipelines and updates the live Dashboard KPI panel. |
+| **5. Error Handling** | `Catch Bridge Errors` (`catch`) $\rightarrow$ `Bridge Error Log` (`debug`) | Captures HTTP timeouts or offline service errors gracefully without crashing the flow. |

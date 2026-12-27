@@ -8,3 +8,13 @@ venv/
 
 # Excluded per user request (keep local only, do not push to GitHub)
 docs/MEMBER2_PRESENTATION_SLIDES_AND_SCRIPT.md
+docs/PROJECT_END_TO_END_FLOW_EXPLANATION.md
+docs/PROJECT_END_TO_END_FLOW_EXPLANATION.pdf
+
+# Node-RED & Java build artifacts
+node_modules/
+package-lock.json
+java_analytics/bin/
+nodered/.*.backup
+.config.*.json*
+settings.js

@@ -2,7 +2,7 @@
 Pydantic v2 Data Contracts for Node-RED (Member 1) and Data/UI Layer (Member 3).
 
 Defines strict request and response models for HTTP/REST JSON communication
-between Node-RED flows, the Python OOP backend, and downstream SQL/Dashboard consumers.
+between Node-RED flows, the Python OOP backend, and the Java 17 Functional Analytics & Dashboard UI layer.
 """
 
 from __future__ import annotations
@@ -75,7 +75,7 @@ class TelemetryEvaluateRequest(BaseModel):
     )
     source: str = Field(
         default="node-red-gateway",
-        description="Identifier of the upstream publisher (e.g., 'node-red-gateway', 'cpp-sensor-sim').",
+        description="Identifier of the upstream publisher (e.g., 'node-red-gateway', 'java-stream-client').",
         examples=["node-red-gateway"],
     )
     timestamp: Optional[datetime] = Field(
@@ -183,7 +183,7 @@ class AlertSchema(BaseModel):
 
 
 class PersistenceRecordSchema(BaseModel):
-    """Flat relational-friendly summary tailored for Member 3's SQL database & UI charts."""
+    """Flat telemetry summary tailored for Member 3's Java 17 Functional Stream Analytics & Dashboard UI charts."""
 
     zone_id: str
     crop_name: str
@@ -203,7 +203,7 @@ class PersistenceRecordSchema(BaseModel):
 
 
 class TelemetryEvaluationResponse(BaseModel):
-    """Outbound JSON contract returned to Member 1 (Node-RED) and Member 3 (SQL/Dashboard)."""
+    """Outbound JSON contract returned to Member 1 (Node-RED) and Member 3 (Java 17 Analytics & Dashboard UI)."""
 
     zone_id: str
     zone_name: str

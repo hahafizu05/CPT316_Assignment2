@@ -4,25 +4,7 @@
         "type": "tab",
         "label": "Smart Farming Bridge",
         "disabled": false,
-        "info": "CPT316 Member 1: Node-RED Event-Driven Flow & HTTP/REST Bridge (Zones A, B, C + Health Check)"
-    },
-    {
-        "id": "04c7a0f35087a689",
-        "type": "ui_tab",
-        "name": "Tab 1",
-        "icon": "dashboard",
-        "order": 1
-    },
-    {
-        "id": "0ebda165e9fc076a",
-        "type": "ui_group",
-        "name": "Group 1",
-        "tab": "04c7a0f35087a689",
-        "order": 1,
-        "disp": true,
-        "width": 6,
-        "collapse": false,
-        "className": ""
+        "info": "CPT316 Assignment 2: 3-Language / 3-Paradigm Pipeline (Node-RED JS Event-Driven Gateway & Dashboard <-> Python 3 FastAPI OOP Engine <-> Java 17 Functional Stream Analytics Microservice)"
     },
     {
         "id": "9ccd86deba761093",
@@ -39,103 +21,6 @@
         "headerContent": "page",
         "navigationStyle": "none",
         "titleBarStyle": "default"
-    },
-    {
-        "id": "8612b0ed6c5825ab",
-        "type": "ui_base",
-        "theme": {
-            "name": "theme-light",
-            "lightTheme": {
-                "default": "#0094CE",
-                "baseColor": "#0094CE",
-                "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
-                "edited": true,
-                "reset": false
-            },
-            "darkTheme": {
-                "default": "#097479",
-                "baseColor": "#097479",
-                "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
-                "edited": false
-            },
-            "customTheme": {
-                "name": "Untitled Theme 1",
-                "default": "#4B7930",
-                "baseColor": "#4B7930",
-                "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"
-            },
-            "themeState": {
-                "base-color": {
-                    "default": "#0094CE",
-                    "value": "#0094CE",
-                    "edited": false
-                },
-                "page-titlebar-backgroundColor": {
-                    "value": "#0094CE",
-                    "edited": false
-                },
-                "page-backgroundColor": {
-                    "value": "#fafafa",
-                    "edited": false
-                },
-                "page-sidebar-backgroundColor": {
-                    "value": "#ffffff",
-                    "edited": false
-                },
-                "group-textColor": {
-                    "value": "#1bbfff",
-                    "edited": false
-                },
-                "group-borderColor": {
-                    "value": "#ffffff",
-                    "edited": false
-                },
-                "group-backgroundColor": {
-                    "value": "#ffffff",
-                    "edited": false
-                },
-                "widget-textColor": {
-                    "value": "#111111",
-                    "edited": false
-                },
-                "widget-backgroundColor": {
-                    "value": "#0094ce",
-                    "edited": false
-                },
-                "widget-borderColor": {
-                    "value": "#ffffff",
-                    "edited": false
-                },
-                "base-font": {
-                    "value": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"
-                }
-            },
-            "angularTheme": {
-                "primary": "indigo",
-                "accents": "blue",
-                "warn": "red",
-                "background": "grey",
-                "palette": "light"
-            }
-        },
-        "site": {
-            "name": "Node-RED Dashboard",
-            "hideToolbar": "false",
-            "allowSwipe": "false",
-            "lockMenu": "false",
-            "allowTempTheme": "true",
-            "dateFormat": "DD/MM/YYYY",
-            "sizes": {
-                "sx": 48,
-                "sy": 48,
-                "gx": 6,
-                "gy": 6,
-                "cx": 6,
-                "cy": 6,
-                "px": 0,
-                "py": 0
-            }
-        }
     },
     {
         "id": "sfui_theme",
@@ -199,7 +84,7 @@
         "page": "sfui_page",
         "width": "4",
         "height": "1",
-        "order": 1,
+        "order": 2,
         "showTitle": true,
         "className": "",
         "visible": "true",
@@ -213,7 +98,7 @@
         "page": "sfui_page",
         "width": "4",
         "height": "1",
-        "order": 2,
+        "order": 3,
         "showTitle": true,
         "className": "",
         "visible": "true",
@@ -227,7 +112,7 @@
         "page": "sfui_page",
         "width": "4",
         "height": "1",
-        "order": 3,
+        "order": 4,
         "showTitle": true,
         "className": "",
         "visible": "true",
@@ -241,7 +126,7 @@
         "page": "sfui_page",
         "width": "6",
         "height": "1",
-        "order": 4,
+        "order": 5,
         "showTitle": true,
         "className": "",
         "visible": "true",
@@ -255,7 +140,7 @@
         "page": "sfui_page",
         "width": "6",
         "height": "1",
-        "order": 5,
+        "order": 6,
         "showTitle": true,
         "className": "",
         "visible": "true",
@@ -269,7 +154,7 @@
         "page": "sfui_page",
         "width": "12",
         "height": "1",
-        "order": 6,
+        "order": 7,
         "showTitle": true,
         "className": "",
         "visible": "true",
@@ -479,13 +364,9 @@
         "type": "function",
         "z": "fe9579c812a7dba8",
         "name": "Route OOP Decision (JS)",
-        "func": "const res = msg.payload;\n\nif (msg.statusCode && msg.statusCode !== 200) {\n    node.error(\"Python backend returned HTTP \" + msg.statusCode, msg);\n    return [null, null, null];\n}\n\nconst actuatorMsg = {\n    topic: `farm/${res.zone_id}/actuators`,\n    payload: res.actuator_commands\n};\n\nconst alertMsg = res.overall_status === \"CRITICAL_ACTION\"\n    ? { topic: `farm/${res.zone_id}/alerts`, payload: res.alerts }\n    : null;\n\nconst dbAndUiMsg = {\n    topic: `farm/${res.zone_id}/persistence`,\n    payload: res.persistence_record,\n    full_evaluation: res\n};\n\nreturn [actuatorMsg, alertMsg, dbAndUiMsg];",
+        "func": "const res = msg.payload;\n\nif (msg.statusCode && msg.statusCode !== 200) {\n    node.error(\"Python backend returned HTTP \" + msg.statusCode, msg);\n    return [null, null, null];\n}\n\nconst actuatorMsg = {\n    topic: `farm/${res.zone_id}/actuators`,\n    payload: res.actuator_commands\n};\n\nconst alertMsg = res.overall_status === \"CRITICAL_ACTION\"\n    ? { topic: `farm/${res.zone_id}/alerts`, payload: res.alerts }\n    : null;\n\nconst summaryAndUiMsg = {\n    topic: `farm/${res.zone_id}/summary`,\n    payload: res.persistence_record,\n    full_evaluation: res\n};\n\nreturn [actuatorMsg, alertMsg, summaryAndUiMsg];",
         "outputs": 3,
-        "timeout": "",
         "noerr": 0,
-        "initialize": "",
-        "finalize": "",
-        "libs": [],
         "x": 950,
         "y": 250,
         "wires": [
@@ -497,7 +378,8 @@
             ],
             [
                 "a6784b5e78e4e19f",
-                "sfui_func"
+                "sfui_func",
+                "sfjava_prep"
             ]
         ]
     },
@@ -535,7 +417,7 @@
         "id": "a6784b5e78e4e19f",
         "type": "debug",
         "z": "fe9579c812a7dba8",
-        "name": "3. Member 3 DB/UI Record",
+        "name": "3. Telemetry Summary Record",
         "active": true,
         "tosidebar": true,
         "console": false,
@@ -1042,7 +924,7 @@
         "xAxisFormatType": "auto",
         "xmin": "",
         "xmax": "",
-        "yAxisLabel": "°C",
+        "yAxisLabel": "\u00b0C",
         "yAxisProperty": "payload",
         "yAxisPropertyType": "msg",
         "ymin": "",
@@ -1123,8 +1005,8 @@
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 1240,
-        "y": 460,
+        "x": 1230,
+        "y": 410,
         "wires": [
             [
                 "sfui_status_a"
@@ -1171,6 +1053,587 @@
             [
                 "sfui_alerts"
             ]
+        ]
+    },
+    {
+        "id": "sfdemo_group",
+        "type": "ui-group",
+        "name": "Demo controls (simulated data)",
+        "page": "sfui_page",
+        "width": "12",
+        "height": "1",
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "z": "fe9579c812a7dba8",
+        "group": "sfdemo_group",
+        "id": "sfdemo_zone",
+        "type": "ui-dropdown",
+        "name": "Demo zone",
+        "label": "Zone",
+        "tooltip": "",
+        "order": 1,
+        "width": 6,
+        "height": 1,
+        "passthru": false,
+        "multiple": false,
+        "chips": false,
+        "clearable": false,
+        "options": [
+            {
+                "label": "A - Lettuce",
+                "value": "zone-a",
+                "type": "str"
+            },
+            {
+                "label": "B - Chili",
+                "value": "zone-b",
+                "type": "str"
+            },
+            {
+                "label": "C - Durian",
+                "value": "zone-c",
+                "type": "str"
+            }
+        ],
+        "payload": "",
+        "topic": "zone",
+        "topicType": "str",
+        "className": "",
+        "typeIsComboBox": false,
+        "msgTrigger": "onChange",
+        "x": 200,
+        "y": 780,
+        "wires": [
+            [
+                "sfdemo_build"
+            ]
+        ]
+    },
+    {
+        "z": "fe9579c812a7dba8",
+        "group": "sfdemo_group",
+        "id": "sfdemo_auto",
+        "type": "ui-switch",
+        "name": "Auto demo",
+        "label": "Auto demo (every 5 s)",
+        "order": 2,
+        "width": 6,
+        "height": 1,
+        "passthru": false,
+        "decouple": false,
+        "topic": "auto",
+        "topicType": "str",
+        "style": "",
+        "className": "",
+        "layout": "row-spread",
+        "clickableArea": "line",
+        "onvalue": "true",
+        "onvalueType": "bool",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "false",
+        "offvalueType": "bool",
+        "officon": "",
+        "offcolor": "",
+        "x": 200,
+        "y": 820,
+        "wires": [
+            [
+                "sfdemo_build"
+            ]
+        ]
+    },
+    {
+        "z": "fe9579c812a7dba8",
+        "group": "sfdemo_group",
+        "id": "sfdemo_btn0",
+        "type": "ui-button",
+        "name": "Normal",
+        "label": "Normal",
+        "order": 3,
+        "width": 2,
+        "height": 1,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "#2e7d32",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "normal",
+        "payloadType": "str",
+        "topic": "scenario",
+        "topicType": "str",
+        "buttonColor": "#2e7d32",
+        "textColor": "#ffffff",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "enablePointerup": false,
+        "x": 200,
+        "y": 860,
+        "wires": [
+            [
+                "sfdemo_build"
+            ]
+        ]
+    },
+    {
+        "z": "fe9579c812a7dba8",
+        "group": "sfdemo_group",
+        "id": "sfdemo_btn1",
+        "type": "ui-button",
+        "name": "Heatwave",
+        "label": "Heatwave",
+        "order": 4,
+        "width": 2,
+        "height": 1,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "#e65100",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "drought_heatwave",
+        "payloadType": "str",
+        "topic": "scenario",
+        "topicType": "str",
+        "buttonColor": "#e65100",
+        "textColor": "#ffffff",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "enablePointerup": false,
+        "x": 200,
+        "y": 900,
+        "wires": [
+            [
+                "sfdemo_build"
+            ]
+        ]
+    },
+    {
+        "z": "fe9579c812a7dba8",
+        "group": "sfdemo_group",
+        "id": "sfdemo_btn2",
+        "type": "ui-button",
+        "name": "Overwatering",
+        "label": "Overwatering",
+        "order": 5,
+        "width": 2,
+        "height": 1,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "#1565c0",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "overwatering",
+        "payloadType": "str",
+        "topic": "scenario",
+        "topicType": "str",
+        "buttonColor": "#1565c0",
+        "textColor": "#ffffff",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "enablePointerup": false,
+        "x": 200,
+        "y": 940,
+        "wires": [
+            [
+                "sfdemo_build"
+            ]
+        ]
+    },
+    {
+        "z": "fe9579c812a7dba8",
+        "group": "sfdemo_group",
+        "id": "sfdemo_btn3",
+        "type": "ui-button",
+        "name": "Acidic soil",
+        "label": "Acidic soil",
+        "order": 6,
+        "width": 2,
+        "height": 1,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "#6a1b9a",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "nutrient_acidic_drift",
+        "payloadType": "str",
+        "topic": "scenario",
+        "topicType": "str",
+        "buttonColor": "#6a1b9a",
+        "textColor": "#ffffff",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "enablePointerup": false,
+        "x": 200,
+        "y": 980,
+        "wires": [
+            [
+                "sfdemo_build"
+            ]
+        ]
+    },
+    {
+        "z": "fe9579c812a7dba8",
+        "group": "sfdemo_group",
+        "id": "sfdemo_btn4",
+        "type": "ui-button",
+        "name": "Sensor fault",
+        "label": "Sensor fault",
+        "order": 7,
+        "width": 4,
+        "height": 1,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "#c62828",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "sensor_fault",
+        "payloadType": "str",
+        "topic": "scenario",
+        "topicType": "str",
+        "buttonColor": "#c62828",
+        "textColor": "#ffffff",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "enablePointerup": false,
+        "x": 200,
+        "y": 1020,
+        "wires": [
+            [
+                "sfdemo_build"
+            ]
+        ]
+    },
+    {
+        "id": "sfdemo_timer",
+        "type": "inject",
+        "z": "fe9579c812a7dba8",
+        "name": "Demo timer",
+        "props": [
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "5",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "tick",
+        "x": 200,
+        "y": 1080,
+        "wires": [
+            [
+                "sfdemo_build"
+            ]
+        ]
+    },
+    {
+        "id": "sfdemo_build",
+        "type": "function",
+        "z": "fe9579c812a7dba8",
+        "name": "Build Demo Request (JS)",
+        "func": "// Builds a request for the backend simulator. All readings here are simulated.\nif (msg.topic === \"zone\") { flow.set(\"demoZone\", msg.payload); return null; }\nif (msg.topic === \"auto\") { flow.set(\"demoAuto\", msg.payload); return null; }\n\nlet zone = flow.get(\"demoZone\") || \"zone-a\";\nlet scenario = msg.payload;\n\nif (msg.topic === \"tick\") {\n    if (!flow.get(\"demoAuto\")) return null;\n    const step = flow.get(\"demoStep\") || 0;\n    flow.set(\"demoStep\", step + 1);\n    zone = [\"zone-a\", \"zone-b\", \"zone-c\"][step % 3];\n    // Mostly normal readings, with a problem now and then\n    const problems = [\"drought_heatwave\", \"overwatering\", \"nutrient_acidic_drift\", \"sensor_fault\"];\n    scenario = Math.random() < 0.7 ? \"normal\" : problems[Math.floor(Math.random() * problems.length)];\n}\n\nreturn { headers: { \"Content-Type\": \"application/json\" }, payload: { zone_id: zone, scenario } };",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 480,
+        "y": 920,
+        "wires": [
+            [
+                "sfdemo_post"
+            ]
+        ]
+    },
+    {
+        "id": "sfdemo_post",
+        "type": "http request",
+        "z": "fe9579c812a7dba8",
+        "name": "POST Simulator Tick",
+        "method": "POST",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8000/api/v1/simulation/tick",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "authType": "",
+        "x": 720,
+        "y": 920,
+        "wires": [
+            [
+                "c9945626e196a8f6"
+            ]
+        ]
+    },
+    {
+        "id": "sfjava_health_inj",
+        "type": "inject",
+        "z": "fe9579c812a7dba8",
+        "name": "Check Java 17 Analytics Health",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "str",
+        "x": 190,
+        "y": 105,
+        "wires": [
+            [
+                "sfjava_health_req"
+            ]
+        ]
+    },
+    {
+        "id": "sfjava_health_req",
+        "type": "http request",
+        "z": "fe9579c812a7dba8",
+        "name": "GET Java /analytics/health",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8081/api/v1/analytics/health",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "authType": "",
+        "x": 460,
+        "y": 105,
+        "wires": [
+            [
+                "sfjava_health_dbg"
+            ]
+        ]
+    },
+    {
+        "id": "sfjava_health_dbg",
+        "type": "debug",
+        "z": "fe9579c812a7dba8",
+        "name": "Java 17 Health Status",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 720,
+        "y": 105,
+        "wires": []
+    },
+    {
+        "id": "sfjava_prep",
+        "type": "function",
+        "z": "fe9579c812a7dba8",
+        "name": "Prepare Java Ingest (JS)",
+        "func": "return {\n    headers: { \"Content-Type\": \"application/json\" },\n    payload: msg.payload\n};",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 1250,
+        "y": 500,
+        "wires": [
+            [
+                "sfjava_post_ingest"
+            ]
+        ]
+    },
+    {
+        "id": "sfjava_post_ingest",
+        "type": "http request",
+        "z": "fe9579c812a7dba8",
+        "name": "POST Java 17 Stream Analytics",
+        "method": "POST",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8081/api/v1/analytics/ingest",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "authType": "",
+        "x": 1270,
+        "y": 550,
+        "wires": [
+            [
+                "sfjava_fmt"
+            ]
+        ]
+    },
+    {
+        "id": "sfjava_fmt",
+        "type": "function",
+        "z": "fe9579c812a7dba8",
+        "name": "Format Java Analytics UI (JS)",
+        "func": "const s = msg.payload;\nif (!s || typeof s.total_events_processed !== \"number\") {\n    return [\n        { payload: \"Java 17 Analytics offline (start java_analytics/run_java.ps1 on Port 8081)\" },\n        null,\n        null\n    ];\n}\n\nconst kpiLine = `Events Processed: ${s.total_events_processed} | `\n    + `Active Zones: ${s.active_zones_count} | `\n    + `Farm Avg Health: ${s.farm_avg_health_index}/100 | `\n    + `Cumulative Water: ${s.farm_total_water_liters} L | `\n    + `Critical Events: ${s.farm_total_critical_events}`;\n\nconst rows = (s.zone_summaries || []).map(z => ({\n    Zone: z.zone_id,\n    Crop: z.crop_name,\n    Readings: z.total_readings,\n    \"Avg Health\": z.avg_health_index,\n    \"Avg Moisture (%)\": z.avg_moisture_pct,\n    \"Avg Temp (C)\": z.avg_temp_c,\n    \"Avg VPD (kPa)\": z.avg_vpd_kpa,\n    \"Water Used (L)\": z.total_water_liters,\n    \"Critical\": z.critical_events,\n    \"Stability (%)\": z.stability_score_pct,\n    \"Latest Status\": (z.latest_status || \"\").replace(/_/g, \" \")\n}));\n\nreturn [\n    { payload: kpiLine },\n    { payload: rows },\n    { payload: s }\n];",
+        "outputs": 3,
+        "noerr": 0,
+        "x": 1270,
+        "y": 610,
+        "wires": [
+            [
+                "sfjava_kpi_text"
+            ],
+            [
+                "sfjava_table"
+            ],
+            [
+                "sfjava_dbg"
+            ]
+        ]
+    },
+    {
+        "id": "sfjava_dbg",
+        "type": "debug",
+        "z": "fe9579c812a7dba8",
+        "name": "4. Java 17 Stream Analytics",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 1560,
+        "y": 790,
+        "wires": []
+    },
+    {
+        "id": "sfjava_group",
+        "type": "ui-group",
+        "name": "Java 17 Functional Stream Analytics (Rolling Per-Zone KPIs)",
+        "page": "sfui_page",
+        "width": "12",
+        "height": "1",
+        "order": 8,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "sfjava_kpi_text",
+        "type": "ui-text",
+        "z": "fe9579c812a7dba8",
+        "group": "sfjava_group",
+        "order": 1,
+        "width": 9,
+        "height": 1,
+        "name": "sfjava_kpi_text",
+        "label": "Farm-Wide Stream KPIs",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "wrapText": true,
+        "className": "",
+        "x": 1560,
+        "y": 710,
+        "wires": []
+    },
+    {
+        "id": "sfjava_reset_btn",
+        "type": "ui-button",
+        "z": "fe9579c812a7dba8",
+        "group": "sfjava_group",
+        "name": "Reset Java Analytics",
+        "label": "Reset Analytics Window",
+        "order": 2,
+        "width": 3,
+        "height": 1,
+        "emulateClick": false,
+        "tooltip": "Calls POST /api/v1/analytics/reset on the Java 17 microservice",
+        "color": "",
+        "bgcolor": "#455a64",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "{}",
+        "payloadType": "json",
+        "topic": "reset",
+        "topicType": "str",
+        "buttonColor": "#455a64",
+        "textColor": "#ffffff",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "enablePointerup": false,
+        "x": 980,
+        "y": 670,
+        "wires": [
+            [
+                "sfjava_post_reset"
+            ]
+        ]
+    },
+    {
+        "id": "sfjava_post_reset",
+        "type": "http request",
+        "z": "fe9579c812a7dba8",
+        "name": "POST Java /analytics/reset",
+        "method": "POST",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8081/api/v1/analytics/reset",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "authType": "",
+        "x": 1260,
+        "y": 670,
+        "wires": [
+            [
+                "sfjava_fmt"
+            ]
+        ]
+    },
+    {
+        "id": "sfjava_table",
+        "type": "ui-table",
+        "z": "fe9579c812a7dba8",
+        "group": "sfjava_group",
+        "name": "sfjava_table",
+        "label": "",
+        "order": 3,
+        "width": 12,
+        "height": 5,
+        "maxrows": 0,
+        "passthru": false,
+        "autocols": true,
+        "showSearch": false,
+        "deselect": true,
+        "selectionType": "none",
+        "columns": [],
+        "mobileBreakpoint": "sm",
+        "mobileBreakpointType": "defaults",
+        "action": "replace",
+        "className": "",
+        "x": 1560,
+        "y": 750,
+        "wires": [
+            []
         ]
     }
 ]

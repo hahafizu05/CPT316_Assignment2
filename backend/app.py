@@ -8,6 +8,7 @@ Object-Oriented `SmartFarmEngine` domain model.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import os
 from typing import Dict, List
 
 from fastapi import FastAPI, HTTPException, status
@@ -33,7 +34,7 @@ def create_app() -> FastAPI:
         description=(
             "Second Platform (Python + OOP) Agronomic Decision & Simulation API "
             "designed for seamless HTTP/REST integration with Node-RED (Member 1) "
-            "and SQL/Dashboard persistence (Member 3)."
+            "Java 17 Functional Stream Analytics, and live Dashboard UI (Member 3)."
         ),
         version=__version__,
     )
@@ -49,12 +50,24 @@ def create_app() -> FastAPI:
 
     app.state.engine = engine
 
+    @app.get("/", tags=["System"])
+    def root_index() -> Dict[str, object]:
+        """Root landing endpoint pointing to interactive docs and health check."""
+        return {
+            "service": "CPT316 Smart Farming OOP Core Backend (Python + FastAPI)",
+            "status": "UP",
+            "docs_url": "/docs",
+            "health_url": "/api/v1/health",
+            "zones_url": "/api/v1/zones",
+        }
+
     @app.get("/api/v1/health", tags=["System"])
     def health_check() -> Dict[str, object]:
         """Heartbeat endpoint for Node-RED connection monitoring."""
         return {
             "status": "UP",
             "service": "smart-farming-python-oop-backend",
+            "pid": os.getpid(),
             "paradigm": "Object-Oriented Programming (OOP)",
             "version": __version__,
             "registered_zones": [z.zone_id for z in engine.list_zones()],

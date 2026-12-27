@@ -4,7 +4,7 @@
         "type": "tab",
         "label": "Smart Farming Bridge",
         "disabled": false,
-        "info": "CPT316 Member 1: Node-RED Event-Driven Flow & HTTP/REST Bridge (Zones A, B, C + Health Check)"
+        "info": "CPT316 Assignment 2: 3-Language / 3-Paradigm Pipeline (Node-RED JS Event-Driven Gateway & Dashboard <-> Python 3 FastAPI OOP Engine <-> Java 17 Functional Stream Analytics Microservice)"
     },
     {
         "id": "9ccd86deba761093",
@@ -364,7 +364,7 @@
         "type": "function",
         "z": "fe9579c812a7dba8",
         "name": "Route OOP Decision (JS)",
-        "func": "const res = msg.payload;\n\nif (msg.statusCode && msg.statusCode !== 200) {\n    node.error(\"Python backend returned HTTP \" + msg.statusCode, msg);\n    return [null, null, null];\n}\n\nconst actuatorMsg = {\n    topic: `farm/${res.zone_id}/actuators`,\n    payload: res.actuator_commands\n};\n\nconst alertMsg = res.overall_status === \"CRITICAL_ACTION\"\n    ? { topic: `farm/${res.zone_id}/alerts`, payload: res.alerts }\n    : null;\n\nconst dbAndUiMsg = {\n    topic: `farm/${res.zone_id}/persistence`,\n    payload: res.persistence_record,\n    full_evaluation: res\n};\n\nreturn [actuatorMsg, alertMsg, dbAndUiMsg];",
+        "func": "const res = msg.payload;\n\nif (msg.statusCode && msg.statusCode !== 200) {\n    node.error(\"Python backend returned HTTP \" + msg.statusCode, msg);\n    return [null, null, null];\n}\n\nconst actuatorMsg = {\n    topic: `farm/${res.zone_id}/actuators`,\n    payload: res.actuator_commands\n};\n\nconst alertMsg = res.overall_status === \"CRITICAL_ACTION\"\n    ? { topic: `farm/${res.zone_id}/alerts`, payload: res.alerts }\n    : null;\n\nconst summaryAndUiMsg = {\n    topic: `farm/${res.zone_id}/summary`,\n    payload: res.persistence_record,\n    full_evaluation: res\n};\n\nreturn [actuatorMsg, alertMsg, summaryAndUiMsg];",
         "outputs": 3,
         "noerr": 0,
         "x": 950,
@@ -378,7 +378,8 @@
             ],
             [
                 "a6784b5e78e4e19f",
-                "sfui_func"
+                "sfui_func",
+                "sfjava_prep"
             ]
         ]
     },
@@ -416,7 +417,7 @@
         "id": "a6784b5e78e4e19f",
         "type": "debug",
         "z": "fe9579c812a7dba8",
-        "name": "3. Member 3 DB/UI Record",
+        "name": "3. Telemetry Summary Record",
         "active": true,
         "tosidebar": true,
         "console": false,
@@ -923,7 +924,7 @@
         "xAxisFormatType": "auto",
         "xmin": "",
         "xmax": "",
-        "yAxisLabel": "°C",
+        "yAxisLabel": "\u00b0C",
         "yAxisProperty": "payload",
         "yAxisPropertyType": "msg",
         "ymin": "",
@@ -1382,6 +1383,257 @@
             [
                 "c9945626e196a8f6"
             ]
+        ]
+    },
+    {
+        "id": "sfjava_health_inj",
+        "type": "inject",
+        "z": "fe9579c812a7dba8",
+        "name": "Check Java 17 Analytics Health",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "str",
+        "x": 190,
+        "y": 105,
+        "wires": [
+            [
+                "sfjava_health_req"
+            ]
+        ]
+    },
+    {
+        "id": "sfjava_health_req",
+        "type": "http request",
+        "z": "fe9579c812a7dba8",
+        "name": "GET Java /analytics/health",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8081/api/v1/analytics/health",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "authType": "",
+        "x": 460,
+        "y": 105,
+        "wires": [
+            [
+                "sfjava_health_dbg"
+            ]
+        ]
+    },
+    {
+        "id": "sfjava_health_dbg",
+        "type": "debug",
+        "z": "fe9579c812a7dba8",
+        "name": "Java 17 Health Status",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 720,
+        "y": 105,
+        "wires": []
+    },
+    {
+        "id": "sfjava_prep",
+        "type": "function",
+        "z": "fe9579c812a7dba8",
+        "name": "Prepare Java Ingest (JS)",
+        "func": "return {\n    headers: { \"Content-Type\": \"application/json\" },\n    payload: msg.payload\n};",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 1250,
+        "y": 500,
+        "wires": [
+            [
+                "sfjava_post_ingest"
+            ]
+        ]
+    },
+    {
+        "id": "sfjava_post_ingest",
+        "type": "http request",
+        "z": "fe9579c812a7dba8",
+        "name": "POST Java 17 Stream Analytics",
+        "method": "POST",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8081/api/v1/analytics/ingest",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "authType": "",
+        "x": 1270,
+        "y": 550,
+        "wires": [
+            [
+                "sfjava_fmt"
+            ]
+        ]
+    },
+    {
+        "id": "sfjava_fmt",
+        "type": "function",
+        "z": "fe9579c812a7dba8",
+        "name": "Format Java Analytics UI (JS)",
+        "func": "const s = msg.payload;\nif (!s || typeof s.total_events_processed !== \"number\") {\n    return [\n        { payload: \"Java 17 Analytics offline (start java_analytics/run_java.ps1 on Port 8081)\" },\n        null,\n        null\n    ];\n}\n\nconst kpiLine = `Events Processed: ${s.total_events_processed} | `\n    + `Active Zones: ${s.active_zones_count} | `\n    + `Farm Avg Health: ${s.farm_avg_health_index}/100 | `\n    + `Cumulative Water: ${s.farm_total_water_liters} L | `\n    + `Critical Events: ${s.farm_total_critical_events}`;\n\nconst rows = (s.zone_summaries || []).map(z => ({\n    Zone: z.zone_id,\n    Crop: z.crop_name,\n    Readings: z.total_readings,\n    \"Avg Health\": z.avg_health_index,\n    \"Avg Moisture (%)\": z.avg_moisture_pct,\n    \"Avg Temp (C)\": z.avg_temp_c,\n    \"Avg VPD (kPa)\": z.avg_vpd_kpa,\n    \"Water Used (L)\": z.total_water_liters,\n    \"Critical\": z.critical_events,\n    \"Stability (%)\": z.stability_score_pct,\n    \"Latest Status\": (z.latest_status || \"\").replace(/_/g, \" \")\n}));\n\nreturn [\n    { payload: kpiLine },\n    { payload: rows },\n    { payload: s }\n];",
+        "outputs": 3,
+        "noerr": 0,
+        "x": 1270,
+        "y": 610,
+        "wires": [
+            [
+                "sfjava_kpi_text"
+            ],
+            [
+                "sfjava_table"
+            ],
+            [
+                "sfjava_dbg"
+            ]
+        ]
+    },
+    {
+        "id": "sfjava_dbg",
+        "type": "debug",
+        "z": "fe9579c812a7dba8",
+        "name": "4. Java 17 Stream Analytics",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 1560,
+        "y": 790,
+        "wires": []
+    },
+    {
+        "id": "sfjava_group",
+        "type": "ui-group",
+        "name": "Java 17 Functional Stream Analytics (Rolling Per-Zone KPIs)",
+        "page": "sfui_page",
+        "width": "12",
+        "height": "1",
+        "order": 8,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "sfjava_kpi_text",
+        "type": "ui-text",
+        "z": "fe9579c812a7dba8",
+        "group": "sfjava_group",
+        "order": 1,
+        "width": 9,
+        "height": 1,
+        "name": "sfjava_kpi_text",
+        "label": "Farm-Wide Stream KPIs",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "wrapText": true,
+        "className": "",
+        "x": 1560,
+        "y": 710,
+        "wires": []
+    },
+    {
+        "id": "sfjava_reset_btn",
+        "type": "ui-button",
+        "z": "fe9579c812a7dba8",
+        "group": "sfjava_group",
+        "name": "Reset Java Analytics",
+        "label": "Reset Analytics Window",
+        "order": 2,
+        "width": 3,
+        "height": 1,
+        "emulateClick": false,
+        "tooltip": "Calls POST /api/v1/analytics/reset on the Java 17 microservice",
+        "color": "",
+        "bgcolor": "#455a64",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "{}",
+        "payloadType": "json",
+        "topic": "reset",
+        "topicType": "str",
+        "buttonColor": "#455a64",
+        "textColor": "#ffffff",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "enablePointerup": false,
+        "x": 980,
+        "y": 670,
+        "wires": [
+            [
+                "sfjava_post_reset"
+            ]
+        ]
+    },
+    {
+        "id": "sfjava_post_reset",
+        "type": "http request",
+        "z": "fe9579c812a7dba8",
+        "name": "POST Java /analytics/reset",
+        "method": "POST",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8081/api/v1/analytics/reset",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "authType": "",
+        "x": 1260,
+        "y": 670,
+        "wires": [
+            [
+                "sfjava_fmt"
+            ]
+        ]
+    },
+    {
+        "id": "sfjava_table",
+        "type": "ui-table",
+        "z": "fe9579c812a7dba8",
+        "group": "sfjava_group",
+        "name": "sfjava_table",
+        "label": "",
+        "order": 3,
+        "width": 12,
+        "height": 5,
+        "maxrows": 0,
+        "passthru": false,
+        "autocols": true,
+        "showSearch": false,
+        "deselect": true,
+        "selectionType": "none",
+        "columns": [],
+        "mobileBreakpoint": "sm",
+        "mobileBreakpointType": "defaults",
+        "action": "replace",
+        "className": "",
+        "x": 1560,
+        "y": 750,
+        "wires": [
+            []
         ]
     }
 ]
