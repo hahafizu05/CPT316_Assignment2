@@ -1,0 +1,1038 @@
+[
+  {
+    "id": "fe9579c812a7dba8",
+    "type": "tab",
+    "label": "Smart Farming Bridge",
+    "disabled": false,
+    "info": "CPT316 Member 1: Node-RED Event-Driven Flow & HTTP/REST Bridge (Zones A, B, C + Health Check)"
+  },
+  {
+    "id": "403f8113b8c4d6f0",
+    "type": "inject",
+    "z": "fe9579c812a7dba8",
+    "name": "Check Python Backend Health",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "str",
+    "x": 180,
+    "y": 60,
+    "wires": [
+      [
+        "965d9df8a609da77"
+      ]
+    ]
+  },
+  {
+    "id": "965d9df8a609da77",
+    "type": "http request",
+    "z": "fe9579c812a7dba8",
+    "name": "GET /api/v1/health",
+    "method": "GET",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "http://127.0.0.1:8000/api/v1/health",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "authType": "",
+    "x": 450,
+    "y": 60,
+    "wires": [
+      [
+        "37dd6234d086267f"
+      ]
+    ]
+  },
+  {
+    "id": "37dd6234d086267f",
+    "type": "debug",
+    "z": "fe9579c812a7dba8",
+    "name": "Backend Health Status",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 710,
+    "y": 60,
+    "wires": []
+  },
+  {
+    "id": "6a9d5ba948e58201",
+    "type": "inject",
+    "z": "fe9579c812a7dba8",
+    "name": "Zone A - Optimal Lettuce",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"zone_id\":\"zone-a\",\"source\":\"node-red-gateway\",\"readings\":{\"soil_moisture_pct\":66.0,\"ambient_temp_c\":22.5,\"relative_humidity_pct\":70.0,\"soil_ph\":6.1,\"electrical_conductivity_ms\":1.6,\"light_intensity_lux\":24000.0}}",
+    "payloadType": "json",
+    "x": 180,
+    "y": 160,
+    "wires": [
+      [
+        "7968bced11637af7"
+      ]
+    ]
+  },
+  {
+    "id": "cb537b45322e5c3e",
+    "type": "inject",
+    "z": "fe9579c812a7dba8",
+    "name": "Zone B - Drought & Heatwave",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"zone_id\":\"zone-b\",\"source\":\"node-red-gateway\",\"readings\":{\"soil_moisture_pct\":38.5,\"ambient_temp_c\":34.2,\"relative_humidity_pct\":48.0,\"soil_ph\":5.5,\"electrical_conductivity_ms\":1.65,\"light_intensity_lux\":54000.0}}",
+    "payloadType": "json",
+    "x": 180,
+    "y": 220,
+    "wires": [
+      [
+        "7968bced11637af7"
+      ]
+    ]
+  },
+  {
+    "id": "9124239ac113ca6a",
+    "type": "inject",
+    "z": "fe9579c812a7dba8",
+    "name": "Zone C - Durian Waterlogging (81%)",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"zone_id\":\"zone-c\",\"source\":\"node-red-gateway\",\"readings\":{\"soil_moisture_pct\":81.0,\"ambient_temp_c\":34.0,\"relative_humidity_pct\":80.0,\"soil_ph\":6.0,\"electrical_conductivity_ms\":1.4,\"light_intensity_lux\":20000.0}}",
+    "payloadType": "json",
+    "x": 190,
+    "y": 280,
+    "wires": [
+      [
+        "7968bced11637af7"
+      ]
+    ]
+  },
+  {
+    "id": "dad43300c5910fca",
+    "type": "inject",
+    "z": "fe9579c812a7dba8",
+    "name": "Zone B - Sensor Fault (-18.5%)",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"zone_id\":\"zone-b\",\"source\":\"node-red-gateway\",\"readings\":{\"soil_moisture_pct\":-18.5,\"ambient_temp_c\":29.0,\"relative_humidity_pct\":65.0,\"soil_ph\":6.3,\"electrical_conductivity_ms\":2.4,\"light_intensity_lux\":25000.0}}",
+    "payloadType": "json",
+    "x": 180,
+    "y": 340,
+    "wires": [
+      [
+        "7968bced11637af7"
+      ]
+    ]
+  },
+  {
+    "id": "7968bced11637af7",
+    "type": "function",
+    "z": "fe9579c812a7dba8",
+    "name": "Prepare Telemetry (JS)",
+    "func": "msg.headers = {\n    \"Content-Type\": \"application/json\"\n};\n\nmsg.payload.source = msg.payload.source || \"node-red-gateway\";\nmsg.payload.timestamp = new Date().toISOString();\n\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "x": 450,
+    "y": 250,
+    "wires": [
+      [
+        "640de9f8c8d141be"
+      ]
+    ]
+  },
+  {
+    "id": "640de9f8c8d141be",
+    "type": "http request",
+    "z": "fe9579c812a7dba8",
+    "name": "POST Python OOP Engine",
+    "method": "POST",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "http://127.0.0.1:8000/api/v1/telemetry/evaluate",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "authType": "",
+    "x": 700,
+    "y": 250,
+    "wires": [
+      [
+        "c9945626e196a8f6"
+      ]
+    ]
+  },
+  {
+    "id": "c9945626e196a8f6",
+    "type": "function",
+    "z": "fe9579c812a7dba8",
+    "name": "Route OOP Decision (JS)",
+    "func": "const res = msg.payload;\n\nif (msg.statusCode && msg.statusCode !== 200) {\n    node.error(\"Python backend returned HTTP \" + msg.statusCode, msg);\n    return [null, null, null];\n}\n\nconst actuatorMsg = {\n    topic: `farm/${res.zone_id}/actuators`,\n    payload: res.actuator_commands\n};\n\nconst alertMsg = res.overall_status === \"CRITICAL_ACTION\"\n    ? { topic: `farm/${res.zone_id}/alerts`, payload: res.alerts }\n    : null;\n\nconst dbAndUiMsg = {\n    topic: `farm/${res.zone_id}/persistence`,\n    payload: res.persistence_record,\n    full_evaluation: res\n};\n\nreturn [actuatorMsg, alertMsg, dbAndUiMsg];",
+    "outputs": 3,
+    "noerr": 0,
+    "x": 950,
+    "y": 250,
+    "wires": [
+      [
+        "e3448d3e64d529b1"
+      ],
+      [
+        "75667aa5332bbba7"
+      ],
+      [
+        "a6784b5e78e4e19f",
+        "sfui_func"
+      ]
+    ]
+  },
+  {
+    "id": "e3448d3e64d529b1",
+    "type": "debug",
+    "z": "fe9579c812a7dba8",
+    "name": "1. Actuator Commands",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 1210,
+    "y": 190,
+    "wires": []
+  },
+  {
+    "id": "75667aa5332bbba7",
+    "type": "debug",
+    "z": "fe9579c812a7dba8",
+    "name": "2. CRITICAL Alerts Only",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 1220,
+    "y": 250,
+    "wires": []
+  },
+  {
+    "id": "a6784b5e78e4e19f",
+    "type": "debug",
+    "z": "fe9579c812a7dba8",
+    "name": "3. Member 3 DB/UI Record",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 1230,
+    "y": 310,
+    "wires": []
+  },
+  {
+    "id": "b1cd8e5b0aaecd0b",
+    "type": "catch",
+    "z": "fe9579c812a7dba8",
+    "name": "Catch Bridge Errors",
+    "scope": null,
+    "uncaught": false,
+    "x": 700,
+    "y": 420,
+    "wires": [
+      [
+        "b43dba5c758fe46f"
+      ]
+    ]
+  },
+  {
+    "id": "b43dba5c758fe46f",
+    "type": "debug",
+    "z": "fe9579c812a7dba8",
+    "name": "Bridge Error Log",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "x": 950,
+    "y": 420,
+    "wires": []
+  },
+  {
+    "id": "sfui_base",
+    "type": "ui-base",
+    "name": "Smart Farm",
+    "path": "/dashboard",
+    "appIcon": "",
+    "includeClientData": true,
+    "acceptsClientConfig": [
+      "ui-notification",
+      "ui-control"
+    ],
+    "showPathInSidebar": false,
+    "headerContent": "page",
+    "navigationStyle": "none",
+    "titleBarStyle": "default"
+  },
+  {
+    "id": "sfui_theme",
+    "type": "ui-theme",
+    "name": "Farm Theme",
+    "colors": {
+      "surface": "#ffffff",
+      "primary": "#2e7d32",
+      "bgPage": "#eef2ee",
+      "groupBg": "#ffffff",
+      "groupOutline": "#cccccc"
+    },
+    "sizes": {
+      "density": "default",
+      "pagePadding": "12px",
+      "groupGap": "12px",
+      "groupBorderRadius": "6px",
+      "widgetGap": "12px"
+    }
+  },
+  {
+    "id": "sfui_page",
+    "type": "ui-page",
+    "name": "Smart Farm Monitor",
+    "ui": "sfui_base",
+    "path": "/farm",
+    "icon": "mdi-sprout",
+    "layout": "grid",
+    "theme": "sfui_theme",
+    "order": 1,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "breakpoints": [
+      {
+        "name": "Default",
+        "px": "0",
+        "cols": "3"
+      },
+      {
+        "name": "Tablet",
+        "px": "576",
+        "cols": "6"
+      },
+      {
+        "name": "Small Desktop",
+        "px": "768",
+        "cols": "9"
+      },
+      {
+        "name": "Desktop",
+        "px": "1024",
+        "cols": "12"
+      }
+    ]
+  },
+  {
+    "id": "sfui_g_a",
+    "type": "ui-group",
+    "name": "Zone A - Lettuce",
+    "page": "sfui_page",
+    "width": "4",
+    "height": "1",
+    "order": 1,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "sfui_status_a",
+    "type": "ui-text",
+    "z": "fe9579c812a7dba8",
+    "group": "sfui_g_a",
+    "order": 1,
+    "width": "0",
+    "height": "0",
+    "name": "sfui_status_a",
+    "label": "Status",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "style": false,
+    "wrapText": true,
+    "className": "",
+    "x": 1550,
+    "y": 110,
+    "wires": []
+  },
+  {
+    "id": "sfui_health_a",
+    "type": "ui-gauge",
+    "z": "fe9579c812a7dba8",
+    "group": "sfui_g_a",
+    "name": "sfui_health_a",
+    "order": 2,
+    "width": 2,
+    "height": 3,
+    "value": "payload",
+    "valueType": "msg",
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "Health",
+    "alwaysShowTitle": true,
+    "floatingTitlePosition": "top-left",
+    "units": "/100",
+    "icon": "",
+    "prefix": "",
+    "suffix": "",
+    "segments": [
+      {
+        "from": "0",
+        "color": "#d32f2f"
+      },
+      {
+        "from": "50",
+        "color": "#f9a825"
+      },
+      {
+        "from": "75",
+        "color": "#2e7d32"
+      }
+    ],
+    "min": 0,
+    "max": 100,
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "x": 1550,
+    "y": 150,
+    "wires": []
+  },
+  {
+    "id": "sfui_moist_a",
+    "type": "ui-gauge",
+    "z": "fe9579c812a7dba8",
+    "group": "sfui_g_a",
+    "name": "sfui_moist_a",
+    "order": 3,
+    "width": 2,
+    "height": 3,
+    "value": "payload",
+    "valueType": "msg",
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "Moisture",
+    "alwaysShowTitle": true,
+    "floatingTitlePosition": "top-left",
+    "units": "%",
+    "icon": "",
+    "prefix": "",
+    "suffix": "",
+    "segments": [
+      {
+        "from": "0",
+        "color": "#1565c0"
+      }
+    ],
+    "min": 0,
+    "max": 100,
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "x": 1550,
+    "y": 190,
+    "wires": []
+  },
+  {
+    "id": "sfui_sensor_a",
+    "type": "ui-text",
+    "z": "fe9579c812a7dba8",
+    "group": "sfui_g_a",
+    "order": 4,
+    "width": "0",
+    "height": "0",
+    "name": "sfui_sensor_a",
+    "label": "Moisture sensor",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "style": false,
+    "wrapText": true,
+    "className": "",
+    "x": 1550,
+    "y": 230,
+    "wires": []
+  },
+  {
+    "id": "sfui_g_b",
+    "type": "ui-group",
+    "name": "Zone B - Chili",
+    "page": "sfui_page",
+    "width": "4",
+    "height": "1",
+    "order": 2,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "sfui_status_b",
+    "type": "ui-text",
+    "z": "fe9579c812a7dba8",
+    "group": "sfui_g_b",
+    "order": 1,
+    "width": "0",
+    "height": "0",
+    "name": "sfui_status_b",
+    "label": "Status",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "style": false,
+    "wrapText": true,
+    "className": "",
+    "x": 1550,
+    "y": 270,
+    "wires": []
+  },
+  {
+    "id": "sfui_health_b",
+    "type": "ui-gauge",
+    "z": "fe9579c812a7dba8",
+    "group": "sfui_g_b",
+    "name": "sfui_health_b",
+    "order": 2,
+    "width": 2,
+    "height": 3,
+    "value": "payload",
+    "valueType": "msg",
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "Health",
+    "alwaysShowTitle": true,
+    "floatingTitlePosition": "top-left",
+    "units": "/100",
+    "icon": "",
+    "prefix": "",
+    "suffix": "",
+    "segments": [
+      {
+        "from": "0",
+        "color": "#d32f2f"
+      },
+      {
+        "from": "50",
+        "color": "#f9a825"
+      },
+      {
+        "from": "75",
+        "color": "#2e7d32"
+      }
+    ],
+    "min": 0,
+    "max": 100,
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "x": 1550,
+    "y": 310,
+    "wires": []
+  },
+  {
+    "id": "sfui_moist_b",
+    "type": "ui-gauge",
+    "z": "fe9579c812a7dba8",
+    "group": "sfui_g_b",
+    "name": "sfui_moist_b",
+    "order": 3,
+    "width": 2,
+    "height": 3,
+    "value": "payload",
+    "valueType": "msg",
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "Moisture",
+    "alwaysShowTitle": true,
+    "floatingTitlePosition": "top-left",
+    "units": "%",
+    "icon": "",
+    "prefix": "",
+    "suffix": "",
+    "segments": [
+      {
+        "from": "0",
+        "color": "#1565c0"
+      }
+    ],
+    "min": 0,
+    "max": 100,
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "x": 1550,
+    "y": 350,
+    "wires": []
+  },
+  {
+    "id": "sfui_sensor_b",
+    "type": "ui-text",
+    "z": "fe9579c812a7dba8",
+    "group": "sfui_g_b",
+    "order": 4,
+    "width": "0",
+    "height": "0",
+    "name": "sfui_sensor_b",
+    "label": "Moisture sensor",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "style": false,
+    "wrapText": true,
+    "className": "",
+    "x": 1550,
+    "y": 390,
+    "wires": []
+  },
+  {
+    "id": "sfui_g_c",
+    "type": "ui-group",
+    "name": "Zone C - Durian",
+    "page": "sfui_page",
+    "width": "4",
+    "height": "1",
+    "order": 3,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "sfui_status_c",
+    "type": "ui-text",
+    "z": "fe9579c812a7dba8",
+    "group": "sfui_g_c",
+    "order": 1,
+    "width": "0",
+    "height": "0",
+    "name": "sfui_status_c",
+    "label": "Status",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "style": false,
+    "wrapText": true,
+    "className": "",
+    "x": 1550,
+    "y": 430,
+    "wires": []
+  },
+  {
+    "id": "sfui_health_c",
+    "type": "ui-gauge",
+    "z": "fe9579c812a7dba8",
+    "group": "sfui_g_c",
+    "name": "sfui_health_c",
+    "order": 2,
+    "width": 2,
+    "height": 3,
+    "value": "payload",
+    "valueType": "msg",
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "Health",
+    "alwaysShowTitle": true,
+    "floatingTitlePosition": "top-left",
+    "units": "/100",
+    "icon": "",
+    "prefix": "",
+    "suffix": "",
+    "segments": [
+      {
+        "from": "0",
+        "color": "#d32f2f"
+      },
+      {
+        "from": "50",
+        "color": "#f9a825"
+      },
+      {
+        "from": "75",
+        "color": "#2e7d32"
+      }
+    ],
+    "min": 0,
+    "max": 100,
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "x": 1550,
+    "y": 470,
+    "wires": []
+  },
+  {
+    "id": "sfui_moist_c",
+    "type": "ui-gauge",
+    "z": "fe9579c812a7dba8",
+    "group": "sfui_g_c",
+    "name": "sfui_moist_c",
+    "order": 3,
+    "width": 2,
+    "height": 3,
+    "value": "payload",
+    "valueType": "msg",
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "Moisture",
+    "alwaysShowTitle": true,
+    "floatingTitlePosition": "top-left",
+    "units": "%",
+    "icon": "",
+    "prefix": "",
+    "suffix": "",
+    "segments": [
+      {
+        "from": "0",
+        "color": "#1565c0"
+      }
+    ],
+    "min": 0,
+    "max": 100,
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "x": 1550,
+    "y": 510,
+    "wires": []
+  },
+  {
+    "id": "sfui_sensor_c",
+    "type": "ui-text",
+    "z": "fe9579c812a7dba8",
+    "group": "sfui_g_c",
+    "order": 4,
+    "width": "0",
+    "height": "0",
+    "name": "sfui_sensor_c",
+    "label": "Moisture sensor",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "style": false,
+    "wrapText": true,
+    "className": "",
+    "x": 1550,
+    "y": 550,
+    "wires": []
+  },
+  {
+    "id": "sfui_g_m",
+    "type": "ui-group",
+    "name": "Soil moisture history",
+    "page": "sfui_page",
+    "width": "6",
+    "height": "1",
+    "order": 4,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "sfui_chart_m",
+    "type": "ui-chart",
+    "z": "fe9579c812a7dba8",
+    "group": "sfui_g_m",
+    "name": "sfui_chart_m",
+    "label": "",
+    "order": 1,
+    "chartType": "line",
+    "category": "topic",
+    "categoryType": "msg",
+    "xAxisLabel": "",
+    "xAxisProperty": "",
+    "xAxisPropertyType": "timestamp",
+    "xAxisType": "time",
+    "xAxisFormat": "",
+    "xAxisFormatType": "auto",
+    "xmin": "",
+    "xmax": "",
+    "yAxisLabel": "%",
+    "yAxisProperty": "payload",
+    "yAxisPropertyType": "msg",
+    "ymin": "",
+    "ymax": "",
+    "bins": 10,
+    "action": "append",
+    "stackSeries": false,
+    "pointShape": "circle",
+    "pointRadius": 4,
+    "showLegend": true,
+    "removeOlder": 1,
+    "removeOlderUnit": "3600",
+    "removeOlderPoints": "",
+    "colors": [
+      "#2e7d32",
+      "#d32f2f",
+      "#1565c0",
+      "#ff7f0e",
+      "#a347e1",
+      "#d62728",
+      "#ff9896",
+      "#9467bd",
+      "#c5b0d5"
+    ],
+    "textColor": [
+      "#666666"
+    ],
+    "textColorDefault": true,
+    "gridColor": [
+      "#e5e5e5"
+    ],
+    "gridColorDefault": true,
+    "width": 6,
+    "height": 6,
+    "className": "",
+    "interpolation": "linear",
+    "x": 1550,
+    "y": 590,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "sfui_g_t",
+    "type": "ui-group",
+    "name": "Temperature history",
+    "page": "sfui_page",
+    "width": "6",
+    "height": "1",
+    "order": 5,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "sfui_chart_t",
+    "type": "ui-chart",
+    "z": "fe9579c812a7dba8",
+    "group": "sfui_g_t",
+    "name": "sfui_chart_t",
+    "label": "",
+    "order": 1,
+    "chartType": "line",
+    "category": "topic",
+    "categoryType": "msg",
+    "xAxisLabel": "",
+    "xAxisProperty": "",
+    "xAxisPropertyType": "timestamp",
+    "xAxisType": "time",
+    "xAxisFormat": "",
+    "xAxisFormatType": "auto",
+    "xmin": "",
+    "xmax": "",
+    "yAxisLabel": "\u00b0C",
+    "yAxisProperty": "payload",
+    "yAxisPropertyType": "msg",
+    "ymin": "",
+    "ymax": "",
+    "bins": 10,
+    "action": "append",
+    "stackSeries": false,
+    "pointShape": "circle",
+    "pointRadius": 4,
+    "showLegend": true,
+    "removeOlder": 1,
+    "removeOlderUnit": "3600",
+    "removeOlderPoints": "",
+    "colors": [
+      "#2e7d32",
+      "#d32f2f",
+      "#1565c0",
+      "#ff7f0e",
+      "#a347e1",
+      "#d62728",
+      "#ff9896",
+      "#9467bd",
+      "#c5b0d5"
+    ],
+    "textColor": [
+      "#666666"
+    ],
+    "textColorDefault": true,
+    "gridColor": [
+      "#e5e5e5"
+    ],
+    "gridColorDefault": true,
+    "width": 6,
+    "height": 6,
+    "className": "",
+    "interpolation": "linear",
+    "x": 1550,
+    "y": 630,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "sfui_g_al",
+    "type": "ui-group",
+    "name": "Recent alerts",
+    "page": "sfui_page",
+    "width": "12",
+    "height": "1",
+    "order": 6,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "sfui_alerts",
+    "type": "ui-table",
+    "z": "fe9579c812a7dba8",
+    "group": "sfui_g_al",
+    "name": "sfui_alerts",
+    "label": "",
+    "order": 1,
+    "width": 12,
+    "height": 6,
+    "maxrows": 0,
+    "passthru": false,
+    "autocols": true,
+    "showSearch": false,
+    "deselect": true,
+    "selectionType": "none",
+    "columns": [],
+    "mobileBreakpoint": "sm",
+    "mobileBreakpointType": "defaults",
+    "action": "replace",
+    "className": "",
+    "x": 1550,
+    "y": 670,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "sfui_func",
+    "type": "function",
+    "z": "fe9579c812a7dba8",
+    "name": "Dashboard Data (JS)",
+    "func": "// Turns the backend reply into one message per dashboard widget\nconst e = msg.full_evaluation;\nconst r = msg.payload;\nconst zones = [\"zone-a\", \"zone-b\", \"zone-c\"];\nconst out = new Array(15).fill(null);\nconst i = zones.indexOf(r.zone_id) * 4;\nif (i < 0) return null;\n\nconst fault = e.sensor_snapshots.soil_moisture.status === \"FAULT\";\n\nout[i]     = { payload: r.overall_status.replace(/_/g, \" \") };\nout[i + 1] = { payload: r.crop_health_index };\nout[i + 2] = { payload: r.soil_moisture_pct };\nout[i + 3] = { payload: fault ? \"FAULT - showing last good value\" : \"OK\" };\n\n// Don't plot a repeated old value as if it were a new reading\nif (!fault) out[12] = { topic: r.zone_id, payload: r.soil_moisture_pct };\nif (e.sensor_snapshots.temp_humidity.status !== \"FAULT\") {\n    out[13] = { topic: r.zone_id, payload: r.ambient_temp_c };\n}\n\nconst time = new Date(r.recorded_at).toLocaleTimeString(\"en-GB\");\nconst rows = e.alerts.map(a => ({\n    Time: time, Zone: r.zone_id, Severity: a.severity, Alert: a.message\n}));\nconst history = rows.concat(context.get(\"alerts\") || []).slice(0, 10);\ncontext.set(\"alerts\", history);\nout[14] = { payload: history };\n\nreturn out;",
+    "outputs": 15,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 1230,
+    "y": 410,
+    "wires": [
+      [
+        "sfui_status_a"
+      ],
+      [
+        "sfui_health_a"
+      ],
+      [
+        "sfui_moist_a"
+      ],
+      [
+        "sfui_sensor_a"
+      ],
+      [
+        "sfui_status_b"
+      ],
+      [
+        "sfui_health_b"
+      ],
+      [
+        "sfui_moist_b"
+      ],
+      [
+        "sfui_sensor_b"
+      ],
+      [
+        "sfui_status_c"
+      ],
+      [
+        "sfui_health_c"
+      ],
+      [
+        "sfui_moist_c"
+      ],
+      [
+        "sfui_sensor_c"
+      ],
+      [
+        "sfui_chart_m"
+      ],
+      [
+        "sfui_chart_t"
+      ],
+      [
+        "sfui_alerts"
+      ]
+    ]
+  }
+]
