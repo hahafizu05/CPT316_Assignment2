@@ -1,0 +1,14 @@
+{
+    "name": "CPT316_Assign2",
+    "description": "A Node-RED Project",
+    "version": "0.0.1",
+    "dependencies": {
+        "@flowfuse/node-red-dashboard": "1.41.0"
+    },
+    "node-red": {
+        "settings": {
+            "flowFile": "nodered/flows.json",
+            "credentialsFile": "nodered/flows_cred.json"
+        }
+    }
+}
