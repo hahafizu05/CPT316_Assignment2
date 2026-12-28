@@ -232,8 +232,8 @@ class TestFastAPINodeRedEndpoints(unittest.TestCase):
         self.assertEqual(resp.status_code, 404)
 
 
-class TestJava17FunctionalAnalyticsIntegration(unittest.TestCase):
-    """End-to-end cross-language tests: Python OOP FastAPI -> Java 17 Functional Stream Microservice."""
+class TestJava17EdgeToPythonOOPIntegration(unittest.TestCase):
+    """End-to-end cross-language tests: Java 17 Functional Edge Sensor -> Python OOP FastAPI."""
 
     def setUp(self) -> None:
         import json as _json
@@ -248,9 +248,9 @@ class TestJava17FunctionalAnalyticsIntegration(unittest.TestCase):
         self._time = _time
         self._urllib_request = _urllib_request
         self.project_root = _Path(__file__).resolve().parent.parent
-        self.java_bin = self.project_root / "java_analytics" / "bin"
-        self.java_src = self.project_root / "java_analytics" / "src" / "farm" / "analytics"
-        if not (self.java_bin / "farm" / "analytics" / "FarmAnalyticsServer.class").exists():
+        self.java_bin = self.project_root / "java_edge" / "bin"
+        self.java_src = self.project_root / "java_edge" / "src" / "farm" / "edge"
+        if not (self.java_bin / "farm" / "edge" / "EdgeSensorServer.class").exists():
             self.java_bin.mkdir(parents=True, exist_ok=True)
             _subprocess.run(
                 [
@@ -259,14 +259,13 @@ class TestJava17FunctionalAnalyticsIntegration(unittest.TestCase):
                     "17",
                     "-d",
                     str(self.java_bin),
-                    str(self.java_src / "FarmAnalyticsEngine.java"),
-                    str(self.java_src / "FarmAnalyticsServer.java"),
+                    str(self.java_src / "EdgeSignalFilterEngine.java"),
+                    str(self.java_src / "EdgeSensorServer.java"),
                 ],
                 check=True,
             )
         self.client = TestClient(create_app())
 
-        # Pick an ephemeral free TCP port for the live Java 17 microservice
         with _socket.socket(_socket.AF_INET, _socket.SOCK_STREAM) as s:
             s.bind(("127.0.0.1", 0))
             self.port = s.getsockname()[1]
@@ -276,7 +275,7 @@ class TestJava17FunctionalAnalyticsIntegration(unittest.TestCase):
                 "java",
                 "-cp",
                 str(self.java_bin),
-                "farm.analytics.FarmAnalyticsServer",
+                "farm.edge.EdgeSensorServer",
                 "--host",
                 "127.0.0.1",
                 "--port",
@@ -286,8 +285,7 @@ class TestJava17FunctionalAnalyticsIntegration(unittest.TestCase):
             stderr=_subprocess.DEVNULL,
         )
 
-        # Wait for Java 17 HttpServer readiness
-        health_url = f"http://127.0.0.1:{self.port}/api/v1/analytics/health"
+        health_url = f"http://127.0.0.1:{self.port}/api/v1/edge/health"
         for _ in range(30):
             try:
                 with _urllib_request.urlopen(health_url, timeout=0.5) as r:
@@ -304,36 +302,49 @@ class TestJava17FunctionalAnalyticsIntegration(unittest.TestCase):
             except Exception:
                 self.java_proc.kill()
 
-    def test_python_oop_to_java17_functional_stream_pipeline(self) -> None:
-        scenarios = [
-            ("zone-a", "normal"),
-            ("zone-b", "drought_heatwave"),
-            ("zone-c", "overwatering"),
+    def test_java17_edge_dsp_to_python_oop_evaluation_pipeline(self) -> None:
+        cases = [
+            ("zone-a", "normal", "OPTIMAL"),
+            ("zone-b", "drought_heatwave", "CRITICAL_ACTION"),
+            ("zone-c", "overwatering", "CRITICAL_ACTION"),
+            ("zone-b", "sensor_fault", "CRITICAL_ACTION"),
         ]
 
-        last_java_summary = {}
-        for zone_id, scenario in scenarios:
-            py_resp = self.client.post(
-                "/api/v1/simulation/tick",
-                json={"zone_id": zone_id, "scenario": scenario},
-            )
-            self.assertEqual(py_resp.status_code, 200)
-            persistence_record = py_resp.json()["persistence_record"]
-
+        for zone_id, scenario, expected_status in cases:
             req = self._urllib_request.Request(
-                f"http://127.0.0.1:{self.port}/api/v1/analytics/ingest",
-                data=self._json.dumps(persistence_record).encode("utf-8"),
+                f"http://127.0.0.1:{self.port}/api/v1/edge/acquire",
+                data=self._json.dumps(
+                    {"zone_id": zone_id, "scenario": scenario, "seed": 316}
+                ).encode("utf-8"),
                 headers={"Content-Type": "application/json"},
                 method="POST",
             )
             with self._urllib_request.urlopen(req, timeout=2.0) as java_resp:
                 self.assertEqual(java_resp.status, 200)
-                last_java_summary = self._json.loads(java_resp.read().decode("utf-8"))
+                java_packet = self._json.loads(java_resp.read().decode("utf-8"))
 
-        self.assertEqual(last_java_summary["total_events_processed"], 3)
-        self.assertEqual(last_java_summary["active_zones_count"], 3)
-        self.assertGreater(last_java_summary["farm_total_water_liters"], 0.0)
-        self.assertEqual(len(last_java_summary["zone_summaries"]), 3)
+            self.assertEqual(java_packet["window_size"], 7)
+            self.assertEqual(len(java_packet["dsp_traces"]), 6)
+
+            if scenario != "sensor_fault":
+                # Verify Java's DoubleStream trimmed-mean filter actively rejected EMI noise
+                moisture_trace = java_packet["dsp_traces"][0]
+                self.assertGreater(moisture_trace["emi_error_rejected"], 2.0)
+
+            # Forward Java's cleaned telemetry_request directly into Python FastAPI OOP Engine
+            py_resp = self.client.post(
+                "/api/v1/telemetry/evaluate",
+                json=java_packet["telemetry_request"],
+            )
+            self.assertEqual(py_resp.status_code, 200, msg=py_resp.text)
+            evaluated = py_resp.json()
+            self.assertEqual(evaluated["overall_status"], expected_status)
+
+            if scenario == "sensor_fault":
+                self.assertEqual(
+                    evaluated["sensor_snapshots"]["soil_moisture"]["status"], "FAULT"
+                )
+                self.assertFalse(evaluated["persistence_record"]["irrigation_active"])
 
 
 if __name__ == "__main__":

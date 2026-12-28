@@ -159,7 +159,7 @@
       "type": "object"
     },
     "PersistenceRecordSchema": {
-      "description": "Flat telemetry summary tailored for Member 3's Java 17 Functional Stream Analytics & Dashboard UI charts.",
+      "description": "Flat telemetry summary tailored for Member 3's live Dashboard UI gauges & time-series charts.",
       "properties": {
         "zone_id": {
           "title": "Zone Id",
@@ -300,7 +300,7 @@
       "type": "object"
     }
   },
-  "description": "Outbound JSON contract returned to Member 1 (Node-RED) and Member 3 (Java 17 Analytics & Dashboard UI).",
+  "description": "Outbound JSON contract returned to Member 1 (Node-RED) and Member 3 (Dashboard UI).",
   "properties": {
     "zone_id": {
       "title": "Zone Id",

@@ -4,12 +4,12 @@
         "type": "tab",
         "label": "Smart Farming Bridge",
         "disabled": false,
-        "info": "CPT316 Assignment 2: 3-Language / 3-Paradigm Pipeline (Node-RED JS Event-Driven Gateway & Dashboard <-> Python 3 FastAPI OOP Engine <-> Java 17 Functional Stream Analytics Microservice)"
+        "info": "CPT316 Assignment 2: 3-Language / 3-Paradigm Smart Farming Digital Plant"
     },
     {
         "id": "9ccd86deba761093",
         "type": "ui-base",
-        "name": "Smart Farm",
+        "name": "Smart Farm Digital Plant",
         "path": "/dashboard",
         "appIcon": "",
         "includeClientData": true,
@@ -19,35 +19,35 @@
         ],
         "showPathInSidebar": false,
         "headerContent": "page",
-        "navigationStyle": "none",
+        "navigationStyle": "icon",
         "titleBarStyle": "default"
     },
     {
         "id": "sfui_theme",
         "type": "ui-theme",
-        "name": "Farm Theme",
+        "name": "Digital Plant Theme",
         "colors": {
             "surface": "#ffffff",
-            "primary": "#2e7d32",
-            "bgPage": "#eef2ee",
+            "primary": "#171c8f",
+            "bgPage": "#f5f6fb",
             "groupBg": "#ffffff",
-            "groupOutline": "#cccccc"
+            "groupOutline": "#eceef6"
         },
         "sizes": {
             "density": "default",
-            "pagePadding": "12px",
-            "groupGap": "12px",
-            "groupBorderRadius": "6px",
-            "widgetGap": "12px"
+            "pagePadding": "16px",
+            "groupGap": "16px",
+            "groupBorderRadius": "14px",
+            "widgetGap": "10px"
         }
     },
     {
         "id": "sfui_page",
         "type": "ui-page",
-        "name": "Smart Farm Monitor",
+        "name": "Smart Farm Digital Plant",
         "ui": "9ccd86deba761093",
         "path": "/farm",
-        "icon": "mdi-sprout",
+        "icon": "mdi-leaf-circle",
         "layout": "grid",
         "theme": "sfui_theme",
         "breakpoints": [
@@ -78,11 +78,25 @@
         "disabled": "false"
     },
     {
-        "id": "sfui_g_a",
+        "id": "sfdemo_group",
         "type": "ui-group",
-        "name": "Zone A - Lettuce",
+        "name": "Header Toolbar",
         "page": "sfui_page",
-        "width": "4",
+        "width": "12",
+        "height": "1",
+        "order": 1,
+        "showTitle": false,
+        "className": "sf-flush-toolbar",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "sfui_g_m",
+        "type": "ui-group",
+        "name": "Soil Moisture",
+        "page": "sfui_page",
+        "width": "6",
         "height": "1",
         "order": 2,
         "showTitle": true,
@@ -92,11 +106,11 @@
         "groupType": "default"
     },
     {
-        "id": "sfui_g_b",
+        "id": "sfui_g_quality",
         "type": "ui-group",
-        "name": "Zone B - Chili",
+        "name": "Crop Quality",
         "page": "sfui_page",
-        "width": "4",
+        "width": "3",
         "height": "1",
         "order": 3,
         "showTitle": true,
@@ -106,11 +120,11 @@
         "groupType": "default"
     },
     {
-        "id": "sfui_g_c",
+        "id": "sfui_g_eff",
         "type": "ui-group",
-        "name": "Zone C - Durian",
+        "name": "Efficiency",
         "page": "sfui_page",
-        "width": "4",
+        "width": "3",
         "height": "1",
         "order": 4,
         "showTitle": true,
@@ -120,9 +134,9 @@
         "groupType": "default"
     },
     {
-        "id": "sfui_g_m",
+        "id": "sfui_g_ov",
         "type": "ui-group",
-        "name": "Soil moisture history",
+        "name": "Overview of Farm",
         "page": "sfui_page",
         "width": "6",
         "height": "1",
@@ -136,7 +150,7 @@
     {
         "id": "sfui_g_t",
         "type": "ui-group",
-        "name": "Temperature history",
+        "name": "Canopy Temperature",
         "page": "sfui_page",
         "width": "6",
         "height": "1",
@@ -148,9 +162,9 @@
         "groupType": "default"
     },
     {
-        "id": "sfui_g_al",
+        "id": "sfjava_dsp_group",
         "type": "ui-group",
-        "name": "Recent alerts",
+        "name": "Diagnostics & Signal Filter",
         "page": "sfui_page",
         "width": "12",
         "height": "1",
@@ -178,7 +192,7 @@
         "topic": "",
         "payload": "",
         "payloadType": "str",
-        "x": 180,
+        "x": 190,
         "y": 60,
         "wires": [
             [
@@ -199,7 +213,7 @@
         "persist": false,
         "proxy": "",
         "authType": "",
-        "x": 450,
+        "x": 460,
         "y": 60,
         "wires": [
             [
@@ -218,8 +232,69 @@
         "tostatus": false,
         "complete": "payload",
         "targetType": "msg",
-        "x": 710,
+        "x": 720,
         "y": 60,
+        "wires": []
+    },
+    {
+        "id": "sfjava_health_inj",
+        "type": "inject",
+        "z": "fe9579c812a7dba8",
+        "name": "Check Java 17 Edge Sensor Health",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "str",
+        "x": 200,
+        "y": 105,
+        "wires": [
+            [
+                "sfjava_health_req"
+            ]
+        ]
+    },
+    {
+        "id": "sfjava_health_req",
+        "type": "http request",
+        "z": "fe9579c812a7dba8",
+        "name": "GET Java /api/v1/edge/health",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8081/api/v1/edge/health",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "authType": "",
+        "x": 470,
+        "y": 105,
+        "wires": [
+            [
+                "sfjava_health_dbg"
+            ]
+        ]
+    },
+    {
+        "id": "sfjava_health_dbg",
+        "type": "debug",
+        "z": "fe9579c812a7dba8",
+        "name": "Java 17 Edge Health",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 730,
+        "y": 105,
         "wires": []
     },
     {
@@ -237,13 +312,13 @@
         "once": false,
         "onceDelay": 0.1,
         "topic": "",
-        "payload": "{\"zone_id\":\"zone-a\",\"source\":\"node-red-gateway\",\"readings\":{\"soil_moisture_pct\":66.0,\"ambient_temp_c\":22.5,\"relative_humidity_pct\":70.0,\"soil_ph\":6.1,\"electrical_conductivity_ms\":1.6,\"light_intensity_lux\":24000.0}}",
+        "payload": "{\"zone_id\":\"zone-a\",\"scenario\":\"normal\"}",
         "payloadType": "json",
-        "x": 180,
-        "y": 160,
+        "x": 190,
+        "y": 180,
         "wires": [
             [
-                "7968bced11637af7"
+                "sfjava_edge_post"
             ]
         ]
     },
@@ -251,7 +326,7 @@
         "id": "cb537b45322e5c3e",
         "type": "inject",
         "z": "fe9579c812a7dba8",
-        "name": "Zone B - Drought & Heatwave",
+        "name": "Zone B - Chili Heatwave",
         "props": [
             {
                 "p": "payload"
@@ -262,13 +337,13 @@
         "once": false,
         "onceDelay": 0.1,
         "topic": "",
-        "payload": "{\"zone_id\":\"zone-b\",\"source\":\"node-red-gateway\",\"readings\":{\"soil_moisture_pct\":38.5,\"ambient_temp_c\":34.2,\"relative_humidity_pct\":48.0,\"soil_ph\":5.5,\"electrical_conductivity_ms\":1.65,\"light_intensity_lux\":54000.0}}",
+        "payload": "{\"zone_id\":\"zone-b\",\"scenario\":\"drought_heatwave\"}",
         "payloadType": "json",
-        "x": 180,
-        "y": 220,
+        "x": 190,
+        "y": 230,
         "wires": [
             [
-                "7968bced11637af7"
+                "sfjava_edge_post"
             ]
         ]
     },
@@ -276,7 +351,7 @@
         "id": "9124239ac113ca6a",
         "type": "inject",
         "z": "fe9579c812a7dba8",
-        "name": "Zone C - Durian Waterlogging (81%)",
+        "name": "Zone C - Durian Waterlogging",
         "props": [
             {
                 "p": "payload"
@@ -287,13 +362,13 @@
         "once": false,
         "onceDelay": 0.1,
         "topic": "",
-        "payload": "{\"zone_id\":\"zone-c\",\"source\":\"node-red-gateway\",\"readings\":{\"soil_moisture_pct\":81.0,\"ambient_temp_c\":34.0,\"relative_humidity_pct\":80.0,\"soil_ph\":6.0,\"electrical_conductivity_ms\":1.4,\"light_intensity_lux\":20000.0}}",
+        "payload": "{\"zone_id\":\"zone-c\",\"scenario\":\"overwatering\"}",
         "payloadType": "json",
-        "x": 190,
+        "x": 200,
         "y": 280,
         "wires": [
             [
-                "7968bced11637af7"
+                "sfjava_edge_post"
             ]
         ]
     },
@@ -312,25 +387,164 @@
         "once": false,
         "onceDelay": 0.1,
         "topic": "",
-        "payload": "{\"zone_id\":\"zone-b\",\"source\":\"node-red-gateway\",\"readings\":{\"soil_moisture_pct\":-18.5,\"ambient_temp_c\":29.0,\"relative_humidity_pct\":65.0,\"soil_ph\":6.3,\"electrical_conductivity_ms\":2.4,\"light_intensity_lux\":25000.0}}",
+        "payload": "{\"zone_id\":\"zone-b\",\"scenario\":\"sensor_fault\"}",
         "payloadType": "json",
-        "x": 180,
-        "y": 340,
+        "x": 200,
+        "y": 330,
+        "wires": [
+            [
+                "sfjava_edge_post"
+            ]
+        ]
+    },
+    {
+        "id": "sfdemo_timer",
+        "type": "inject",
+        "z": "fe9579c812a7dba8",
+        "name": "Auto-Cycle Timer (5s)",
+        "props": [
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "5",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "tick",
+        "x": 190,
+        "y": 420,
+        "wires": [
+            [
+                "sfdemo_build"
+            ]
+        ]
+    },
+    {
+        "id": "sfui_init_inj",
+        "type": "inject",
+        "z": "fe9579c812a7dba8",
+        "name": "Seed All 3 Zones on Startup",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 2.0,
+        "topic": "init",
+        "payload": "",
+        "payloadType": "str",
+        "x": 200,
+        "y": 480,
+        "wires": [
+            [
+                "sfui_init_fn"
+            ]
+        ]
+    },
+    {
+        "id": "sfui_init_fn",
+        "type": "function",
+        "z": "fe9579c812a7dba8",
+        "name": "Initial Seed A, B, C (JS)",
+        "func": "const zones = [\"zone-a\", \"zone-b\", \"zone-c\"];\nzones.forEach((z, idx) => {\n    setTimeout(() => {\n        node.send({\n            headers: { \"Content-Type\": \"application/json\" },\n            payload: { zone_id: z, scenario: \"normal\" }\n        });\n    }, idx * 350);\n});\nreturn null;",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 450,
+        "y": 480,
+        "wires": [
+            [
+                "sfjava_edge_post"
+            ]
+        ]
+    },
+    {
+        "id": "sfdemo_build",
+        "type": "function",
+        "z": "fe9579c812a7dba8",
+        "name": "Build Edge Request (JS)",
+        "func": "if (msg.topic === \"direct\" && msg.payload && msg.payload.zone_id) {\n    return { headers: { \"Content-Type\": \"application/json\" }, payload: msg.payload };\n}\nif (msg.topic === \"zone\") { flow.set(\"demoZone\", msg.payload); return null; }\nif (msg.topic === \"auto\") { flow.set(\"demoAuto\", msg.payload); return null; }\n\nlet zone = flow.get(\"demoZone\") || \"zone-a\";\nlet scenario = msg.payload;\n\nif (msg.topic === \"tick\") {\n    if (!flow.get(\"demoAuto\")) return null;\n    const step = flow.get(\"demoStep\") || 0;\n    flow.set(\"demoStep\", step + 1);\n    zone = [\"zone-a\", \"zone-b\", \"zone-c\"][step % 3];\n    const problems = [\"drought_heatwave\", \"overwatering\", \"nutrient_acidic_drift\", \"sensor_fault\"];\n    scenario = Math.random() < 0.65 ? \"normal\" : problems[Math.floor(Math.random() * problems.length)];\n}\n\nreturn { headers: { \"Content-Type\": \"application/json\" }, payload: { zone_id: zone, scenario } };",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 450,
+        "y": 420,
+        "wires": [
+            [
+                "sfjava_edge_post"
+            ]
+        ]
+    },
+    {
+        "id": "sfjava_edge_post",
+        "type": "http request",
+        "z": "fe9579c812a7dba8",
+        "name": "1. POST Java 17 Edge Sensor (:8081)",
+        "method": "POST",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "http://127.0.0.1:8081/api/v1/edge/acquire",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "authType": "",
+        "x": 510,
+        "y": 260,
+        "wires": [
+            [
+                "sfjava_unpack"
+            ]
+        ]
+    },
+    {
+        "id": "sfjava_unpack",
+        "type": "function",
+        "z": "fe9579c812a7dba8",
+        "name": "2. Unpack Signal & DSP Trace (JS)",
+        "func": "const res = msg.payload;\nif (!res || !res.telemetry_request) {\n    return [\n        null,\n        { topic: \"dsp\", payload: { offline: true, error: \"Sensor service offline on port 8081\" } },\n        null\n    ];\n}\n\nconst zoneLabels = {\n    \"zone-a\": \"Zone A \u2022 Butterhead Lettuce\",\n    \"zone-b\": \"Zone B \u2022 Cili Kulai\",\n    \"zone-c\": \"Zone C \u2022 Musang King Durian\"\n};\nconst scenarioLabels = {\n    \"normal\": \"Normal\",\n    \"drought_heatwave\": \"Heatwave\",\n    \"overwatering\": \"Overwatering\",\n    \"nutrient_acidic_drift\": \"Acidic Soil\",\n    \"sensor_fault\": \"Sensor Fault\"\n};\n\nconst dspPayload = {\n    offline: false,\n    seq: res.sequence_id,\n    zoneId: res.zone_id,\n    zoneName: zoneLabels[res.zone_id] || res.zone_id,\n    scenarioName: scenarioLabels[res.scenario] || res.scenario,\n    rows: (res.dsp_traces || []).map(t => ({\n        sensor: t.channel,\n        unit: t.unit,\n        raw: t.raw_burst,\n        rawMean: t.unfiltered_corrupted_mean,\n        filtered: t.filtered_clean_value,\n        removed: t.emi_error_rejected,\n        fault: !!t.wire_fault\n    }))\n};\n\nreturn [\n    { payload: res.telemetry_request },\n    { topic: \"dsp\", payload: dspPayload },\n    { payload: res }\n];",
+        "outputs": 3,
+        "noerr": 0,
+        "x": 520,
+        "y": 330,
         "wires": [
             [
                 "7968bced11637af7"
+            ],
+            [
+                "sfui_bottom_tabs"
+            ],
+            [
+                "sfjava_dsp_dbg"
             ]
         ]
+    },
+    {
+        "id": "sfjava_dsp_dbg",
+        "type": "debug",
+        "z": "fe9579c812a7dba8",
+        "name": "0. Java 17 Edge DSP Output",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 810,
+        "y": 360,
+        "wires": []
     },
     {
         "id": "7968bced11637af7",
         "type": "function",
         "z": "fe9579c812a7dba8",
         "name": "Prepare Telemetry (JS)",
-        "func": "msg.headers = {\n    \"Content-Type\": \"application/json\"\n};\n\nmsg.payload.source = msg.payload.source || \"node-red-gateway\";\nmsg.payload.timestamp = new Date().toISOString();\n\nreturn msg;",
+        "func": "msg.headers = { \"Content-Type\": \"application/json\" };\nmsg.payload.source = msg.payload.source || \"node-red-gateway\";\nmsg.payload.timestamp = msg.payload.timestamp || new Date().toISOString();\nreturn msg;",
         "outputs": 1,
         "noerr": 0,
-        "x": 450,
+        "x": 790,
         "y": 250,
         "wires": [
             [
@@ -342,7 +556,7 @@
         "id": "640de9f8c8d141be",
         "type": "http request",
         "z": "fe9579c812a7dba8",
-        "name": "POST Python OOP Engine",
+        "name": "POST Python OOP Engine (:8000)",
         "method": "POST",
         "ret": "obj",
         "paytoqs": "ignore",
@@ -351,7 +565,7 @@
         "persist": false,
         "proxy": "",
         "authType": "",
-        "x": 700,
+        "x": 1040,
         "y": 250,
         "wires": [
             [
@@ -364,10 +578,10 @@
         "type": "function",
         "z": "fe9579c812a7dba8",
         "name": "Route OOP Decision (JS)",
-        "func": "const res = msg.payload;\n\nif (msg.statusCode && msg.statusCode !== 200) {\n    node.error(\"Python backend returned HTTP \" + msg.statusCode, msg);\n    return [null, null, null];\n}\n\nconst actuatorMsg = {\n    topic: `farm/${res.zone_id}/actuators`,\n    payload: res.actuator_commands\n};\n\nconst alertMsg = res.overall_status === \"CRITICAL_ACTION\"\n    ? { topic: `farm/${res.zone_id}/alerts`, payload: res.alerts }\n    : null;\n\nconst summaryAndUiMsg = {\n    topic: `farm/${res.zone_id}/summary`,\n    payload: res.persistence_record,\n    full_evaluation: res\n};\n\nreturn [actuatorMsg, alertMsg, summaryAndUiMsg];",
+        "func": "const res = msg.payload;\nif (msg.statusCode && msg.statusCode !== 200) {\n    node.error(\"Python backend returned HTTP \" + msg.statusCode, msg);\n    return [null, null, null];\n}\nconst actuatorMsg = { topic: `farm/${res.zone_id}/actuators`, payload: res.actuator_commands };\nconst alertMsg = res.overall_status === \"CRITICAL_ACTION\"\n    ? { topic: `farm/${res.zone_id}/alerts`, payload: res.alerts }\n    : null;\nconst uiMsg = { topic: `farm/${res.zone_id}/summary`, payload: res.persistence_record, full_evaluation: res };\nreturn [actuatorMsg, alertMsg, uiMsg];",
         "outputs": 3,
         "noerr": 0,
-        "x": 950,
+        "x": 1290,
         "y": 250,
         "wires": [
             [
@@ -378,8 +592,7 @@
             ],
             [
                 "a6784b5e78e4e19f",
-                "sfui_func",
-                "sfjava_prep"
+                "sfui_func"
             ]
         ]
     },
@@ -394,8 +607,8 @@
         "tostatus": false,
         "complete": "payload",
         "targetType": "msg",
-        "x": 1210,
-        "y": 190,
+        "x": 1560,
+        "y": 180,
         "wires": []
     },
     {
@@ -409,8 +622,8 @@
         "tostatus": false,
         "complete": "payload",
         "targetType": "msg",
-        "x": 1220,
-        "y": 250,
+        "x": 1560,
+        "y": 230,
         "wires": []
     },
     {
@@ -424,9 +637,40 @@
         "tostatus": false,
         "complete": "payload",
         "targetType": "msg",
-        "x": 1230,
-        "y": 310,
+        "x": 1580,
+        "y": 280,
         "wires": []
+    },
+    {
+        "id": "sfui_func",
+        "type": "function",
+        "z": "fe9579c812a7dba8",
+        "name": "Dashboard State & Charts (JS)",
+        "func": "const e = msg.full_evaluation;\nconst r = msg.payload;\nif (!e || !r) return null;\n\nconst meta = {\n    \"zone-a\": { title: \"Butterhead Lettuce\", series: \"Lettuce\", loc: \"Zone A \u2022 Hydroponic (120 m\u00b2)\" },\n    \"zone-b\": { title: \"Cili Kulai\",         series: \"Cili Kulai\", loc: \"Zone B \u2022 Fertigation (250 m\u00b2)\" },\n    \"zone-c\": { title: \"Musang King Durian\", series: \"Durian\", loc: \"Zone C \u2022 Nursery (180 m\u00b2)\" }\n};\nif (!meta[r.zone_id]) return null;\n\nconst fault = e.sensor_snapshots.soil_moisture.status === \"FAULT\";\nconst activeActs = (e.actuator_commands || [])\n    .filter(c => c.is_active)\n    .map(c => c.actuator_type === \"DRIP_IRRIGATION\" ? \"\ud83d\udca7 Drip ON\"\n            : (c.action === \"VENTILATE_DRY_ONLY\" ? \"\ud83c\udf00 Fans ON\"\n            : (c.actuator_type === \"MICRO_MIST_COOLER\" ? \"\ud83c\udf2b Mist ON\" : \"\ud83e\uddea Doser ON\")));\n\nconst store = context.get(\"zones\") || {\n    \"zone-a\": { id: \"zone-a\", title: \"Butterhead Lettuce\", location: \"Zone A \u2022 Hydroponic (120 m\u00b2)\", acts: \"All actuators standby\", moisture: 66.0, vpd: 0.82, alerts: 0, health: 95.0, fault: false },\n    \"zone-b\": { id: \"zone-b\", title: \"Cili Kulai\",         location: \"Zone B \u2022 Fertigation (250 m\u00b2)\", acts: \"All actuators standby\", moisture: 54.0, vpd: 1.28, alerts: 0, health: 91.0, fault: false },\n    \"zone-c\": { id: \"zone-c\", title: \"Musang King Durian\", location: \"Zone C \u2022 Nursery (180 m\u00b2)\",     acts: \"All actuators standby\", moisture: 58.0, vpd: 0.94, alerts: 0, health: 93.0, fault: false }\n};\n\nstore[r.zone_id] = {\n    id: r.zone_id,\n    title: meta[r.zone_id].title,\n    location: meta[r.zone_id].loc,\n    acts: activeActs.length ? activeActs.join(\"  \u2022  \") : \"All actuators standby\",\n    moisture: r.soil_moisture_pct,\n    vpd: r.vpd_kpa,\n    alerts: r.alert_count,\n    health: r.crop_health_index,\n    fault: fault\n};\ncontext.set(\"zones\", store);\n\nconst totalWater = Number(((context.get(\"totalWater\") || 0) + (r.water_dispensed_liters || 0)).toFixed(1));\nconst totalCycles = (context.get(\"totalCycles\") || 0) + 1;\ncontext.set(\"totalWater\", totalWater);\ncontext.set(\"totalCycles\", totalCycles);\n\nconst zArr = [store[\"zone-a\"], store[\"zone-b\"], store[\"zone-c\"]];\nconst avgEff = (zArr[0].health + zArr[1].health + zArr[2].health) / 3.0;\n\nconst donutMsg = { payload: { a: store[\"zone-a\"].health, b: store[\"zone-b\"].health, c: store[\"zone-c\"].health } };\nconst effMsg   = { payload: { score: avgEff, water: totalWater, cycles: totalCycles } };\nconst ovMsg    = { payload: zArr };\n\nconst moistChartMsg = !fault ? { topic: meta[r.zone_id].series, payload: r.soil_moisture_pct } : null;\nconst tempChartMsg  = e.sensor_snapshots.temp_humidity.status !== \"FAULT\"\n    ? { topic: meta[r.zone_id].series, payload: r.ambient_temp_c }\n    : null;\n\nconst time = new Date(r.recorded_at).toLocaleTimeString(\"en-GB\");\nconst newAlerts = (e.alerts || []).map(a => ({\n    time: time,\n    zone: meta[r.zone_id].title,\n    severity: a.severity,\n    category: a.category,\n    message: a.message,\n    action: a.recommended_action\n}));\nconst alertHistory = newAlerts.concat(context.get(\"alerts\") || []).slice(0, 12);\ncontext.set(\"alerts\", alertHistory);\nconst alertsMsg = { topic: \"alerts\", payload: alertHistory };\n\nreturn [moistChartMsg, donutMsg, effMsg, ovMsg, tempChartMsg, alertsMsg];",
+        "outputs": 6,
+        "noerr": 0,
+        "x": 1300,
+        "y": 420,
+        "wires": [
+            [
+                "sfui_chart_m"
+            ],
+            [
+                "sfui_donut"
+            ],
+            [
+                "sfui_eff_gauge"
+            ],
+            [
+                "sfui_zones_ov"
+            ],
+            [
+                "sfui_chart_t"
+            ],
+            [
+                "sfui_bottom_tabs"
+            ]
+        ]
     },
     {
         "id": "b1cd8e5b0aaecd0b",
@@ -435,11 +679,12 @@
         "name": "Catch Bridge Errors",
         "scope": null,
         "uncaught": false,
-        "x": 700,
-        "y": 420,
+        "x": 790,
+        "y": 540,
         "wires": [
             [
-                "b43dba5c758fe46f"
+                "b43dba5c758fe46f",
+                "sfjava_err_banner"
             ]
         ]
     },
@@ -454,401 +699,82 @@
         "tostatus": false,
         "complete": "true",
         "targetType": "full",
-        "x": 950,
-        "y": 420,
+        "x": 1030,
+        "y": 520,
         "wires": []
     },
     {
-        "id": "sfui_status_a",
-        "type": "ui-text",
+        "id": "sfjava_err_banner",
+        "type": "function",
         "z": "fe9579c812a7dba8",
-        "group": "sfui_g_a",
+        "name": "Format Offline Alert (JS)",
+        "func": "const errText = (msg.error && msg.error.message) ? msg.error.message : \"Connection error\";\nreturn { topic: \"dsp\", payload: { offline: true, error: `Service unavailable (${errText}) \u2014 ensure all 3 services are running.` } };",
+        "outputs": 1,
+        "noerr": 0,
+        "x": 1040,
+        "y": 570,
+        "wires": [
+            [
+                "sfui_bottom_tabs"
+            ]
+        ]
+    },
+    {
+        "id": "sfui_page_css",
+        "type": "ui-template",
+        "z": "fe9579c812a7dba8",
+        "group": "",
+        "page": "sfui_page",
+        "ui": "",
+        "name": "Digital Plant Global CSS",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "head": "",
+        "format": "/* === Alga Energy Digital Plant Inspired Clean SaaS Theme === */\n.v-main {\n    background-color: #f5f6fb !important;\n}\n\n/* Crisp white top header bar with Deep Royal Navy branding */\n.v-app-bar {\n    background: #ffffff !important;\n    color: #171c8f !important;\n    border-bottom: 1px solid #e6e8f0 !important;\n    box-shadow: 0 2px 10px rgba(23, 28, 143, 0.04) !important;\n}\n.v-app-bar .v-toolbar-title,\n.v-app-bar .v-btn,\n.v-app-bar .v-icon {\n    color: #171c8f !important;\n    font-weight: 700 !important;\n}\n\n/* Deep Royal Cobalt-Navy Left Vertical Icon Rail */\n.v-navigation-drawer {\n    background: linear-gradient(180deg, #171c8f 0%, #13177a 100%) !important;\n    border-right: none !important;\n}\n.v-navigation-drawer .v-list-item,\n.v-navigation-drawer .v-icon {\n    color: rgba(255, 255, 255, 0.88) !important;\n}\n.v-navigation-drawer .v-list-item--active {\n    background: rgba(255, 255, 255, 0.16) !important;\n    color: #ffffff !important;\n}\n\n/* Pure white minimalist SaaS cards */\n.nrdb-ui-group .v-card {\n    background: #ffffff !important;\n    border-radius: 14px !important;\n    border: 1px solid #eceef6 !important;\n    box-shadow: 0 4px 20px rgba(23, 28, 143, 0.045) !important;\n    overflow: hidden !important;\n}\n.nrdb-ui-group .v-card-title {\n    color: #171c8f !important;\n    font-size: 1.02rem !important;\n    font-weight: 700 !important;\n    letter-spacing: -0.1px !important;\n    padding: 16px 18px 6px 18px !important;\n    display: flex !important;\n    align-items: center !important;\n    justify-content: space-between !important;\n}\n.nrdb-ui-group .v-card-title::after {\n    content: \"\u2022\u2022\u2022\";\n    color: #171c8f;\n    font-size: 0.82rem;\n    letter-spacing: 2px;\n    opacity: 0.65;\n}\n\n/* Flush top welcome toolbar card */\n.sf-flush-toolbar .v-card {\n    background: #ffffff !important;\n    border-radius: 14px !important;\n    border: 1px solid #eceef6 !important;\n    box-shadow: 0 3px 14px rgba(23, 28, 143, 0.035) !important;\n}",
+        "storeOutMessages": true,
+        "passthru": false,
+        "resendOnRefresh": true,
+        "templateScope": "page:style",
+        "className": "",
+        "x": 190,
+        "y": 20,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "sfui_topbar",
+        "type": "ui-template",
+        "z": "fe9579c812a7dba8",
+        "group": "sfdemo_group",
+        "page": "",
+        "ui": "",
+        "name": "Top Welcome & Controls Bar",
         "order": 1,
-        "width": "0",
-        "height": "0",
-        "name": "sfui_status_a",
-        "label": "Status",
-        "format": "{{msg.payload}}",
-        "layout": "row-spread",
-        "style": false,
-        "font": "",
-        "fontSize": "",
-        "color": "#000000",
-        "wrapText": true,
+        "width": 12,
+        "height": 1,
+        "head": "",
+        "format": "<template>\n  <div class=\"ae-bar\">\n    <div class=\"ae-title-block\">\n      <div class=\"ae-title-row\">\n        <span class=\"ae-h1\">Dashboard</span>\n        <span class=\"ae-loc\">\ud83d\udccd Smart Farm Overview</span>\n      </div>\n      <div class=\"ae-sub\">Welcome back  \u2022  Malaysian Precision Agriculture Digital Plant</div>\n    </div>\n\n    <div class=\"ae-seg-group\">\n      <button\n        v-for=\"z in zones\"\n        :key=\"z.id\"\n        :class=\"['ae-seg-btn', selectedZone === z.id ? 'active' : '']\"\n        @click=\"pickZone(z.id)\"\n      >{{ z.short }}</button>\n      <button\n        :class=\"['ae-auto-btn', autoMode ? 'on' : '']\"\n        @click=\"toggleAuto()\"\n        title=\"Automatically cycle scenarios every 5 seconds\"\n      >\n        <span class=\"ae-pulse-dot\"></span>\n        {{ autoMode ? 'Auto 5s: ON' : 'Auto 5s' }}\n      </button>\n    </div>\n\n    <div class=\"ae-actions\">\n      <button\n        v-for=\"sc in scenarios\"\n        :key=\"sc.key\"\n        :class=\"['ae-act-btn', sc.cls, lastScenario === sc.key ? 'fired' : '']\"\n        @click=\"fireScenario(sc.key)\"\n      >\n        <span class=\"ae-act-ico\">{{ sc.icon }}</span>\n        <span>{{ sc.label }}</span>\n      </button>\n    </div>\n  </div>\n</template>\n<script>\nexport default {\n  data() {\n    return {\n      selectedZone: 'zone-a',\n      autoMode: false,\n      lastScenario: 'normal',\n      zones: [\n        { id: 'zone-a', short: 'A \u2022 Lettuce' },\n        { id: 'zone-b', short: 'B \u2022 Chili' },\n        { id: 'zone-c', short: 'C \u2022 Durian' }\n      ],\n      scenarios: [\n        { key: 'normal',                label: 'Normal',       icon: '\u2713', cls: 'c-norm' },\n        { key: 'drought_heatwave',      label: 'Heatwave',     icon: '\u2600', cls: 'c-heat' },\n        { key: 'overwatering',          label: 'Overwater',    icon: '\ud83d\udca7', cls: 'c-water' },\n        { key: 'nutrient_acidic_drift', label: 'Acidic Soil',  icon: '\u2697', cls: 'c-acid' },\n        { key: 'sensor_fault',          label: 'Sensor Fault', icon: '\u26a0', cls: 'c-fault' }\n      ]\n    }\n  },\n  methods: {\n    pickZone(id) {\n      this.selectedZone = id;\n      this.send({ topic: 'zone', payload: id });\n    },\n    toggleAuto() {\n      this.autoMode = !this.autoMode;\n      this.send({ topic: 'auto', payload: this.autoMode });\n    },\n    fireScenario(key) {\n      this.lastScenario = key;\n      this.send({ topic: 'scenario', payload: key });\n    }\n  }\n}\n</script>\n<style scoped>\n.ae-bar {\n  display: flex; align-items: center; justify-content: space-between;\n  gap: 14px; flex-wrap: wrap; padding: 4px 6px;\n}\n.ae-title-row { display: flex; align-items: baseline; gap: 10px; }\n.ae-h1  { font-size: 1.28rem; font-weight: 800; color: #171c8f; letter-spacing: -0.3px; }\n.ae-loc { font-size: 0.82rem; font-weight: 600; color: #4338ca; }\n.ae-sub { font-size: 0.76rem; color: #8c93a8; margin-top: 1px; }\n\n.ae-seg-group {\n  display: inline-flex; align-items: center; gap: 4px;\n  background: #f4f5fb; padding: 4px; border-radius: 10px; border: 1px solid #e5e7f3;\n}\n.ae-seg-btn {\n  border: none; background: transparent; color: #52587a;\n  font-size: 0.76rem; font-weight: 700; padding: 6px 12px;\n  border-radius: 7px; cursor: pointer; transition: all 0.15s ease;\n}\n.ae-seg-btn:hover { color: #171c8f; background: rgba(91, 80, 230, 0.07); }\n.ae-seg-btn.active {\n  background: #5b50e6; color: #ffffff;\n  box-shadow: 0 2px 8px rgba(91, 80, 230, 0.32);\n}\n.ae-auto-btn {\n  display: inline-flex; align-items: center; gap: 6px;\n  border: 1px solid #dcdff2; background: #ffffff; color: #475569;\n  font-size: 0.75rem; font-weight: 700; padding: 5px 11px;\n  border-radius: 7px; cursor: pointer; margin-left: 4px;\n}\n.ae-pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; }\n.ae-auto-btn.on { background: #ecfdf5; color: #047857; border-color: #6ee7b7; }\n.ae-auto-btn.on .ae-pulse-dot { background: #10b981; }\n\n.ae-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }\n.ae-act-btn {\n  display: inline-flex; align-items: center; gap: 5px;\n  border: 1px solid #e2e5f3; background: #f8f9fe; color: #3b3f6b;\n  font-size: 0.76rem; font-weight: 700; padding: 6px 12px;\n  border-radius: 8px; cursor: pointer; transition: all 0.16s ease;\n}\n.ae-act-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(23, 28, 143, 0.10); }\n.ae-act-btn.c-norm  { background: #eef0ff; color: #4338ca; border-color: #c7d2fe; }\n.ae-act-btn.c-heat  { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }\n.ae-act-btn.c-water { background: #f0f9ff; color: #0369a1; border-color: #bae6fd; }\n.ae-act-btn.c-acid  { background: #faf5ff; color: #6d28d9; border-color: #e9d5ff; }\n.ae-act-btn.c-fault { background: #5b50e6; color: #ffffff; border-color: #4f46e5; box-shadow: 0 3px 10px rgba(91, 80, 230, 0.28); }\n</style>",
+        "storeOutMessages": true,
+        "passthru": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
         "className": "",
-        "value": "payload",
-        "valueType": "msg",
-        "x": 1550,
-        "y": 110,
-        "wires": []
-    },
-    {
-        "id": "sfui_health_a",
-        "type": "ui-gauge",
-        "z": "fe9579c812a7dba8",
-        "name": "sfui_health_a",
-        "group": "sfui_g_a",
-        "order": 2,
-        "value": "payload",
-        "valueType": "msg",
-        "width": 2,
-        "height": 3,
-        "gtype": "gauge-half",
-        "gstyle": "needle",
-        "title": "Health",
-        "alwaysShowTitle": true,
-        "floatingTitlePosition": "top-left",
-        "units": "/100",
-        "icon": "",
-        "prefix": "",
-        "suffix": "",
-        "segments": [
-            {
-                "from": "0",
-                "color": "#d32f2f"
-            },
-            {
-                "from": "50",
-                "color": "#f9a825"
-            },
-            {
-                "from": "75",
-                "color": "#2e7d32"
-            }
-        ],
-        "min": 0,
-        "max": 100,
-        "sizeThickness": 16,
-        "sizeGap": 4,
-        "sizeKeyThickness": 8,
-        "styleRounded": true,
-        "styleGlow": false,
-        "className": "",
-        "x": 1550,
-        "y": 150,
+        "x": 200,
+        "y": 380,
         "wires": [
-            []
+            [
+                "sfdemo_build"
+            ]
         ]
-    },
-    {
-        "id": "sfui_moist_a",
-        "type": "ui-gauge",
-        "z": "fe9579c812a7dba8",
-        "name": "sfui_moist_a",
-        "group": "sfui_g_a",
-        "order": 3,
-        "value": "payload",
-        "valueType": "msg",
-        "width": 2,
-        "height": 3,
-        "gtype": "gauge-half",
-        "gstyle": "needle",
-        "title": "Moisture",
-        "alwaysShowTitle": true,
-        "floatingTitlePosition": "top-left",
-        "units": "%",
-        "icon": "",
-        "prefix": "",
-        "suffix": "",
-        "segments": [
-            {
-                "from": "0",
-                "color": "#1565c0",
-                "text": "",
-                "textType": "label"
-            }
-        ],
-        "min": 0,
-        "max": 100,
-        "sizeThickness": 16,
-        "sizeGap": 4,
-        "sizeKeyThickness": 8,
-        "styleRounded": true,
-        "styleGlow": false,
-        "className": "",
-        "x": 1550,
-        "y": 190,
-        "wires": [
-            []
-        ]
-    },
-    {
-        "id": "sfui_sensor_a",
-        "type": "ui-text",
-        "z": "fe9579c812a7dba8",
-        "group": "sfui_g_a",
-        "order": 4,
-        "width": "0",
-        "height": "0",
-        "name": "sfui_sensor_a",
-        "label": "Moisture sensor",
-        "format": "{{msg.payload}}",
-        "layout": "row-spread",
-        "style": false,
-        "wrapText": true,
-        "className": "",
-        "x": 1550,
-        "y": 230,
-        "wires": []
-    },
-    {
-        "id": "sfui_status_b",
-        "type": "ui-text",
-        "z": "fe9579c812a7dba8",
-        "group": "sfui_g_b",
-        "order": 1,
-        "width": "0",
-        "height": "0",
-        "name": "sfui_status_b",
-        "label": "Status",
-        "format": "{{msg.payload}}",
-        "layout": "row-spread",
-        "style": false,
-        "wrapText": true,
-        "className": "",
-        "x": 1550,
-        "y": 270,
-        "wires": []
-    },
-    {
-        "id": "sfui_health_b",
-        "type": "ui-gauge",
-        "z": "fe9579c812a7dba8",
-        "name": "sfui_health_b",
-        "group": "sfui_g_b",
-        "order": 2,
-        "value": "payload",
-        "valueType": "msg",
-        "width": 2,
-        "height": 3,
-        "gtype": "gauge-half",
-        "gstyle": "needle",
-        "title": "Health",
-        "alwaysShowTitle": true,
-        "floatingTitlePosition": "top-left",
-        "units": "/100",
-        "icon": "",
-        "prefix": "",
-        "suffix": "",
-        "segments": [
-            {
-                "from": "0",
-                "color": "#d32f2f"
-            },
-            {
-                "from": "50",
-                "color": "#f9a825"
-            },
-            {
-                "from": "75",
-                "color": "#2e7d32"
-            }
-        ],
-        "min": 0,
-        "max": 100,
-        "sizeThickness": 16,
-        "sizeGap": 4,
-        "sizeKeyThickness": 8,
-        "styleRounded": true,
-        "styleGlow": false,
-        "className": "",
-        "x": 1550,
-        "y": 310,
-        "wires": [
-            []
-        ]
-    },
-    {
-        "id": "sfui_moist_b",
-        "type": "ui-gauge",
-        "z": "fe9579c812a7dba8",
-        "name": "sfui_moist_b",
-        "group": "sfui_g_b",
-        "order": 3,
-        "value": "payload",
-        "valueType": "msg",
-        "width": 2,
-        "height": 3,
-        "gtype": "gauge-half",
-        "gstyle": "needle",
-        "title": "Moisture",
-        "alwaysShowTitle": true,
-        "floatingTitlePosition": "top-left",
-        "units": "%",
-        "icon": "",
-        "prefix": "",
-        "suffix": "",
-        "segments": [
-            {
-                "from": "0",
-                "color": "#1565c0"
-            }
-        ],
-        "min": 0,
-        "max": 100,
-        "sizeThickness": 16,
-        "sizeGap": 4,
-        "sizeKeyThickness": 8,
-        "styleRounded": true,
-        "styleGlow": false,
-        "className": "",
-        "x": 1550,
-        "y": 350,
-        "wires": [
-            []
-        ]
-    },
-    {
-        "id": "sfui_sensor_b",
-        "type": "ui-text",
-        "z": "fe9579c812a7dba8",
-        "group": "sfui_g_b",
-        "order": 4,
-        "width": "0",
-        "height": "0",
-        "name": "sfui_sensor_b",
-        "label": "Moisture sensor",
-        "format": "{{msg.payload}}",
-        "layout": "row-spread",
-        "style": false,
-        "wrapText": true,
-        "className": "",
-        "x": 1550,
-        "y": 390,
-        "wires": []
-    },
-    {
-        "id": "sfui_status_c",
-        "type": "ui-text",
-        "z": "fe9579c812a7dba8",
-        "group": "sfui_g_c",
-        "order": 1,
-        "width": "0",
-        "height": "0",
-        "name": "sfui_status_c",
-        "label": "Status",
-        "format": "{{msg.payload}}",
-        "layout": "row-spread",
-        "style": false,
-        "wrapText": true,
-        "className": "",
-        "x": 1550,
-        "y": 430,
-        "wires": []
-    },
-    {
-        "id": "sfui_health_c",
-        "type": "ui-gauge",
-        "z": "fe9579c812a7dba8",
-        "name": "sfui_health_c",
-        "group": "sfui_g_c",
-        "order": 2,
-        "value": "payload",
-        "valueType": "msg",
-        "width": 2,
-        "height": 3,
-        "gtype": "gauge-half",
-        "gstyle": "needle",
-        "title": "Health",
-        "alwaysShowTitle": true,
-        "floatingTitlePosition": "top-left",
-        "units": "/100",
-        "icon": "",
-        "prefix": "",
-        "suffix": "",
-        "segments": [
-            {
-                "from": "0",
-                "color": "#d32f2f"
-            },
-            {
-                "from": "50",
-                "color": "#f9a825"
-            },
-            {
-                "from": "75",
-                "color": "#2e7d32"
-            }
-        ],
-        "min": 0,
-        "max": 100,
-        "sizeThickness": 16,
-        "sizeGap": 4,
-        "sizeKeyThickness": 8,
-        "styleRounded": true,
-        "styleGlow": false,
-        "className": "",
-        "x": 1550,
-        "y": 470,
-        "wires": [
-            []
-        ]
-    },
-    {
-        "id": "sfui_moist_c",
-        "type": "ui-gauge",
-        "z": "fe9579c812a7dba8",
-        "name": "sfui_moist_c",
-        "group": "sfui_g_c",
-        "order": 3,
-        "value": "payload",
-        "valueType": "msg",
-        "width": 2,
-        "height": 3,
-        "gtype": "gauge-half",
-        "gstyle": "needle",
-        "title": "Moisture",
-        "alwaysShowTitle": true,
-        "floatingTitlePosition": "top-left",
-        "units": "%",
-        "icon": "",
-        "prefix": "",
-        "suffix": "",
-        "segments": [
-            {
-                "from": "0",
-                "color": "#1565c0"
-            }
-        ],
-        "min": 0,
-        "max": 100,
-        "sizeThickness": 16,
-        "sizeGap": 4,
-        "sizeKeyThickness": 8,
-        "styleRounded": true,
-        "styleGlow": false,
-        "className": "",
-        "x": 1550,
-        "y": 510,
-        "wires": [
-            []
-        ]
-    },
-    {
-        "id": "sfui_sensor_c",
-        "type": "ui-text",
-        "z": "fe9579c812a7dba8",
-        "group": "sfui_g_c",
-        "order": 4,
-        "width": "0",
-        "height": "0",
-        "name": "sfui_sensor_c",
-        "label": "Moisture sensor",
-        "format": "{{msg.payload}}",
-        "layout": "row-spread",
-        "style": false,
-        "wrapText": true,
-        "className": "",
-        "x": 1550,
-        "y": 550,
-        "wires": []
     },
     {
         "id": "sfui_chart_m",
         "type": "ui-chart",
         "z": "fe9579c812a7dba8",
         "group": "sfui_g_m",
-        "name": "sfui_chart_m",
+        "name": "Soil Moisture Chart",
         "label": "",
         "order": 1,
         "chartType": "line",
@@ -871,38 +797,108 @@
         "action": "append",
         "stackSeries": false,
         "pointShape": "circle",
-        "pointRadius": 4,
+        "pointRadius": 3,
         "showLegend": true,
         "removeOlder": 1,
         "removeOlderUnit": "3600",
-        "removeOlderPoints": "",
+        "removeOlderPoints": "30",
         "colors": [
-            "#2e7d32",
-            "#d32f2f",
-            "#1565c0",
-            "#ff7f0e",
-            "#a347e1",
-            "#d62728",
-            "#ff9896",
-            "#9467bd",
-            "#c5b0d5"
+            "#8b3dff",
+            "#f2b705",
+            "#159947",
+            "#5b50e6",
+            "#e03131"
         ],
         "textColor": [
-            "#666666"
+            "#64748b"
         ],
-        "textColorDefault": true,
+        "textColorDefault": false,
         "gridColor": [
-            "#e5e5e5"
+            "#eef0f6"
         ],
-        "gridColorDefault": true,
+        "gridColorDefault": false,
         "width": 6,
-        "height": 6,
+        "height": 5,
         "className": "",
-        "interpolation": "linear",
-        "x": 1550,
-        "y": 590,
+        "interpolation": "bezier",
+        "x": 1600,
+        "y": 360,
         "wires": [
             []
+        ]
+    },
+    {
+        "id": "sfui_donut",
+        "type": "ui-template",
+        "z": "fe9579c812a7dba8",
+        "group": "sfui_g_quality",
+        "page": "",
+        "ui": "",
+        "name": "Crop Quality Donut",
+        "order": 1,
+        "width": 3,
+        "height": 5,
+        "head": "",
+        "format": "<template>\n  <div class=\"ae-donut-wrap\">\n    <div class=\"ae-donut-main\">\n      <svg viewBox=\"0 0 160 160\" class=\"ae-donut-svg\">\n        <circle cx=\"80\" cy=\"80\" r=\"52\" fill=\"none\" stroke=\"#f1f3f9\" stroke-width=\"24\"/>\n        <circle\n          v-for=\"(seg, idx) in segments\"\n          :key=\"idx\"\n          cx=\"80\" cy=\"80\" r=\"52\"\n          fill=\"none\"\n          :stroke=\"seg.color\"\n          stroke-width=\"24\"\n          :stroke-dasharray=\"seg.dash\"\n          :stroke-dashoffset=\"seg.offset\"\n          transform=\"rotate(-90 80 80)\"\n        />\n        <text x=\"80\" y=\"76\" text-anchor=\"middle\" class=\"ae-d-big\">{{ avgScore }}%</text>\n        <text x=\"80\" y=\"93\" text-anchor=\"middle\" class=\"ae-d-sub\">Crop Balance</text>\n      </svg>\n\n      <div class=\"ae-legend\">\n        <div v-for=\"z in items\" :key=\"z.label\" class=\"ae-leg-row\">\n          <span class=\"ae-leg-swatch\" :style=\"{ background: z.color }\"></span>\n          <div class=\"ae-leg-txt\">\n            <span class=\"ae-leg-name\">{{ z.label }}</span>\n            <span class=\"ae-leg-val\">{{ z.health.toFixed(0) }}%</span>\n          </div>\n        </div>\n      </div>\n    </div>\n  </div>\n</template>\n<script>\nexport default {\n  computed: {\n    items() {\n      const p = (this.msg && this.msg.payload) ? this.msg.payload : {};\n      return [\n        { label: 'Lettuce',     health: Number(p.a ?? 92), color: '#159947' },\n        { label: 'Cili Kulai',  health: Number(p.b ?? 85), color: '#e03131' },\n        { label: 'Durian',      health: Number(p.c ?? 88), color: '#dce35b' }\n      ];\n    },\n    avgScore() {\n      const list = this.items;\n      const sum = list.reduce((acc, x) => acc + x.health, 0);\n      return Math.round(sum / list.length);\n    },\n    segments() {\n      const C = 2 * Math.PI * 52;\n      const list = this.items;\n      const total = Math.max(1, list.reduce((acc, x) => acc + Math.max(5, x.health), 0));\n      let accLen = 0;\n      return list.map(item => {\n        const len = (Math.max(5, item.health) / total) * C;\n        const seg = {\n          color: item.color,\n          dash: `${Math.max(1, len - 2)} ${C}`,\n          offset: -accLen\n        };\n        accLen += len;\n        return seg;\n      });\n    }\n  }\n}\n</script>\n<style scoped>\n.ae-donut-wrap { display: flex; align-items: center; justify-content: center; height: 100%; padding: 4px 6px 10px 6px; }\n.ae-donut-main { display: flex; align-items: center; justify-content: space-around; width: 100%; gap: 10px; flex-wrap: wrap; }\n.ae-donut-svg  { width: 150px; height: 150px; flex-shrink: 0; }\n.ae-d-big { font-size: 19px; font-weight: 800; fill: #171c8f; }\n.ae-d-sub { font-size: 9.5px; font-weight: 600; fill: #8c93a8; }\n.ae-legend { display: flex; flex-direction: column; gap: 10px; }\n.ae-leg-row { display: flex; align-items: center; gap: 8px; }\n.ae-leg-swatch { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }\n.ae-leg-txt { display: flex; flex-direction: column; line-height: 1.15; }\n.ae-leg-name { font-size: 0.76rem; color: #64748b; font-weight: 600; }\n.ae-leg-val  { font-size: 0.85rem; color: #1e293b; font-weight: 800; }\n</style>",
+        "storeOutMessages": true,
+        "passthru": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 1600,
+        "y": 405,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "sfui_eff_gauge",
+        "type": "ui-template",
+        "z": "fe9579c812a7dba8",
+        "group": "sfui_g_eff",
+        "page": "",
+        "ui": "",
+        "name": "Efficiency Arc Gauge",
+        "order": 1,
+        "width": 3,
+        "height": 5,
+        "head": "",
+        "format": "<template>\n  <div class=\"ae-eff\">\n    <svg viewBox=\"0 0 220 130\" class=\"ae-arc-svg\">\n      <path\n        v-for=\"(seg, idx) in arcSegments\"\n        :key=\"idx\"\n        :d=\"seg.d\"\n        fill=\"none\"\n        :stroke=\"seg.color\"\n        stroke-width=\"22\"\n        stroke-linecap=\"butt\"\n      />\n      <g :transform=\"`rotate(${needleAngle} 110 110)`\" class=\"ae-needle\">\n        <polygon points=\"106,110 110,36 114,110\" fill=\"#1d249b\"/>\n        <circle cx=\"110\" cy=\"110\" r=\"8\" fill=\"#1d249b\"/>\n        <circle cx=\"110\" cy=\"110\" r=\"3\" fill=\"#ffffff\"/>\n      </g>\n    </svg>\n\n    <div class=\"ae-eff-kpis\">\n      <div class=\"ae-star-badge\" :style=\"{ background: score >= 70 ? '#159947' : (score >= 45 ? '#eab308' : '#e03131') }\">\n        \u2605 {{ score }}%\n      </div>\n      <div class=\"ae-kpi-col\">\n        <span class=\"ae-kpi-lbl\">\ud83d\udca7 Water Dispensed</span>\n        <span class=\"ae-kpi-val\">{{ waterLiters }} L</span>\n      </div>\n      <div class=\"ae-kpi-col\">\n        <span class=\"ae-kpi-lbl\">\u23f1 Active Cycles</span>\n        <span class=\"ae-kpi-val\">{{ cycles }} Runs</span>\n      </div>\n    </div>\n  </div>\n</template>\n<script>\nexport default {\n  computed: {\n    score() {\n      return Math.round(Number(this.msg?.payload?.score ?? 91));\n    },\n    waterLiters() {\n      return Number(this.msg?.payload?.water ?? 0).toFixed(1);\n    },\n    cycles() {\n      return Number(this.msg?.payload?.cycles ?? 3);\n    },\n    needleAngle() {\n      const clamped = Math.max(0, Math.min(100, this.score));\n      return -90 + (clamped / 100) * 180;\n    },\n    arcSegments() {\n      const colors = ['#e03131', '#f08c00', '#f5c443', '#b8dc3c', '#7bc643', '#3ea847', '#159947'];\n      const cx = 110, cy = 110, r = 78;\n      const totalSpan = 180;\n      const gap = 3.2;\n      const step = totalSpan / colors.length;\n      const toXY = (deg) => {\n        const rad = (deg * Math.PI) / 180;\n        return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];\n      };\n      return colors.map((col, idx) => {\n        const a1 = 180 + idx * step + gap / 2;\n        const a2 = 180 + (idx + 1) * step - gap / 2;\n        const [x1, y1] = toXY(a1);\n        const [x2, y2] = toXY(a2);\n        return {\n          color: col,\n          d: `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`\n        };\n      });\n    }\n  }\n}\n</script>\n<style scoped>\n.ae-eff { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 2px 8px 10px 8px; }\n.ae-arc-svg { width: 205px; height: 122px; }\n.ae-needle { transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }\n.ae-eff-kpis {\n  display: flex; align-items: center; justify-content: space-around;\n  width: 100%; gap: 8px; margin-top: 4px; padding-top: 8px; border-top: 1px solid #f1f3f9;\n}\n.ae-star-badge {\n  color: #ffffff; font-weight: 800; font-size: 0.78rem;\n  padding: 5px 10px; border-radius: 8px;\n  box-shadow: 0 3px 10px rgba(21, 153, 71, 0.25);\n}\n.ae-kpi-col { display: flex; flex-direction: column; }\n.ae-kpi-lbl { font-size: 0.68rem; color: #8c93a8; font-weight: 600; }\n.ae-kpi-val { font-size: 0.86rem; color: #0f172a; font-weight: 800; }\n</style>",
+        "storeOutMessages": true,
+        "passthru": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 1610,
+        "y": 450,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "sfui_zones_ov",
+        "type": "ui-template",
+        "z": "fe9579c812a7dba8",
+        "group": "sfui_g_ov",
+        "page": "",
+        "ui": "",
+        "name": "Overview of Farm Zones",
+        "order": 1,
+        "width": 6,
+        "height": 5,
+        "head": "",
+        "format": "<template>\n  <div class=\"ae-ov\">\n    <div v-for=\"z in zoneList\" :key=\"z.id\" class=\"ae-ov-row\">\n      <div class=\"ae-ov-main\">\n        <div class=\"ae-ov-title\">{{ z.title }}</div>\n        <div class=\"ae-ov-sub\">{{ z.location }}</div>\n        <div class=\"ae-ov-sub2\">{{ z.acts }}</div>\n      </div>\n\n      <div class=\"ae-ov-stat\">\n        <div class=\"ae-st-lbl\">\u2699 Moisture &amp; VPD</div>\n        <div class=\"ae-st-val\">\n          <span class=\"ae-big\">{{ z.moisture.toFixed(1) }}%</span>\n          <span :class=\"['ae-delta', z.fault ? 'neg' : 'pos']\">\n            {{ z.fault ? '\u26a0 Fault' : (z.vpd.toFixed(2) + ' kPa') }}\n          </span>\n        </div>\n      </div>\n\n      <div class=\"ae-ov-stat\">\n        <div class=\"ae-st-lbl\">\u25b2 Alerts</div>\n        <div :class=\"['ae-alert-cnt', z.alerts > 0 ? 'has-al' : 'no-al']\">\n          {{ z.alerts }} {{ z.alerts === 1 ? 'Alert' : 'Alerts' }}\n        </div>\n      </div>\n\n      <div class=\"ae-ov-stat\">\n        <div class=\"ae-st-lbl\">\u2605 Health</div>\n        <div :class=\"['ae-eff-pct', z.health >= 75 ? 'good' : (z.health >= 50 ? 'mid' : 'low')]\">\n          {{ z.health.toFixed(1) }}%\n        </div>\n      </div>\n\n      <div class=\"ae-ov-btn-col\">\n        <button class=\"ae-view-btn\" @click=\"scanZone(z.id)\">Scan</button>\n      </div>\n    </div>\n  </div>\n</template>\n<script>\nexport default {\n  computed: {\n    zoneList() {\n      if (this.msg && Array.isArray(this.msg.payload) && this.msg.payload.length > 0) {\n        return this.msg.payload;\n      }\n      return [\n        { id: 'zone-a', title: 'Butterhead Lettuce', location: 'Zone A \u2022 Hydroponic (120 m\u00b2)', acts: 'All actuators standby', moisture: 66.0, vpd: 0.82, alerts: 0, health: 95.0, fault: false },\n        { id: 'zone-b', title: 'Cili Kulai',         location: 'Zone B \u2022 Fertigation (250 m\u00b2)', acts: 'All actuators standby', moisture: 54.0, vpd: 1.28, alerts: 0, health: 91.0, fault: false },\n        { id: 'zone-c', title: 'Musang King Durian', location: 'Zone C \u2022 Nursery (180 m\u00b2)',     acts: 'All actuators standby', moisture: 58.0, vpd: 0.94, alerts: 0, health: 93.0, fault: false }\n      ];\n    }\n  },\n  methods: {\n    scanZone(zoneId) {\n      this.send({ topic: 'direct', payload: { zone_id: zoneId, scenario: 'normal' } });\n    }\n  }\n}\n</script>\n<style scoped>\n.ae-ov { display: flex; flex-direction: column; padding: 0 4px 6px 4px; }\n.ae-ov-row {\n  display: grid;\n  grid-template-columns: 1.6fr 1.25fr 0.85fr 0.8fr auto;\n  align-items: center; gap: 10px;\n  padding: 12px 6px; border-bottom: 1px solid #f0f2f8;\n}\n.ae-ov-row:last-child { border-bottom: none; }\n.ae-ov-title { font-size: 0.95rem; font-weight: 800; color: #171c8f; }\n.ae-ov-sub   { font-size: 0.74rem; color: #8c93a8; margin-top: 1px; }\n.ae-ov-sub2  { font-size: 0.71rem; color: #4338ca; font-weight: 600; margin-top: 2px; }\n\n.ae-st-lbl { font-size: 0.70rem; color: #7c849d; font-weight: 700; margin-bottom: 2px; }\n.ae-st-val { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }\n.ae-big    { font-size: 0.95rem; font-weight: 800; color: #0f172a; font-style: italic; }\n.ae-delta  { font-size: 0.72rem; font-weight: 700; }\n.ae-delta.pos { color: #159947; }\n.ae-delta.neg { color: #e03131; }\n\n.ae-alert-cnt { font-size: 0.84rem; font-weight: 800; }\n.ae-alert-cnt.has-al { color: #d9480f; }\n.ae-alert-cnt.no-al  { color: #159947; }\n\n.ae-eff-pct { font-size: 0.92rem; font-weight: 800; }\n.ae-eff-pct.good { color: #159947; }\n.ae-eff-pct.mid  { color: #d97706; }\n.ae-eff-pct.low  { color: #e03131; }\n\n.ae-view-btn {\n  background: #5b50e6; color: #ffffff; border: none;\n  font-size: 0.74rem; font-weight: 700; padding: 6px 14px;\n  border-radius: 6px; cursor: pointer;\n  box-shadow: 0 2px 8px rgba(91, 80, 230, 0.28);\n  transition: background 0.15s ease;\n}\n.ae-view-btn:hover { background: #463acb; }\n</style>",
+        "storeOutMessages": true,
+        "passthru": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 1610,
+        "y": 495,
+        "wires": [
+            [
+                "sfdemo_build"
+            ]
         ]
     },
     {
@@ -910,7 +906,7 @@
         "type": "ui-chart",
         "z": "fe9579c812a7dba8",
         "group": "sfui_g_t",
-        "name": "sfui_chart_t",
+        "name": "Canopy Temperature Chart",
         "label": "",
         "order": 1,
         "chartType": "line",
@@ -933,705 +929,56 @@
         "action": "append",
         "stackSeries": false,
         "pointShape": "circle",
-        "pointRadius": 4,
+        "pointRadius": 3,
         "showLegend": true,
         "removeOlder": 1,
         "removeOlderUnit": "3600",
-        "removeOlderPoints": "",
+        "removeOlderPoints": "30",
         "colors": [
-            "#2e7d32",
-            "#d32f2f",
-            "#1565c0",
-            "#ff7f0e",
-            "#a347e1",
-            "#d62728",
-            "#ff9896",
-            "#9467bd",
-            "#c5b0d5"
+            "#8b3dff",
+            "#f2b705",
+            "#159947",
+            "#5b50e6",
+            "#e03131"
         ],
         "textColor": [
-            "#666666"
+            "#64748b"
         ],
-        "textColorDefault": true,
+        "textColorDefault": false,
         "gridColor": [
-            "#e5e5e5"
+            "#eef0f6"
         ],
-        "gridColorDefault": true,
+        "gridColorDefault": false,
         "width": 6,
-        "height": 6,
-        "className": "",
-        "interpolation": "linear",
-        "x": 1550,
-        "y": 630,
-        "wires": [
-            []
-        ]
-    },
-    {
-        "id": "sfui_alerts",
-        "type": "ui-table",
-        "z": "fe9579c812a7dba8",
-        "group": "sfui_g_al",
-        "name": "sfui_alerts",
-        "label": "",
-        "order": 1,
-        "width": 12,
-        "height": 6,
-        "maxrows": 0,
-        "passthru": false,
-        "autocols": true,
-        "showSearch": false,
-        "deselect": true,
-        "selectionType": "none",
-        "columns": [],
-        "mobileBreakpoint": "sm",
-        "mobileBreakpointType": "defaults",
-        "action": "replace",
-        "className": "",
-        "x": 1550,
-        "y": 670,
-        "wires": [
-            []
-        ]
-    },
-    {
-        "id": "sfui_func",
-        "type": "function",
-        "z": "fe9579c812a7dba8",
-        "name": "Dashboard Data (JS)",
-        "func": "// Turns the backend reply into one message per dashboard widget\nconst e = msg.full_evaluation;\nconst r = msg.payload;\nconst zones = [\"zone-a\", \"zone-b\", \"zone-c\"];\nconst out = new Array(15).fill(null);\nconst i = zones.indexOf(r.zone_id) * 4;\nif (i < 0) return null;\n\nconst fault = e.sensor_snapshots.soil_moisture.status === \"FAULT\";\n\nout[i]     = { payload: r.overall_status.replace(/_/g, \" \") };\nout[i + 1] = { payload: r.crop_health_index };\nout[i + 2] = { payload: r.soil_moisture_pct };\nout[i + 3] = { payload: fault ? \"FAULT - showing last good value\" : \"OK\" };\n\n// Don't plot a repeated old value as if it were a new reading\nif (!fault) out[12] = { topic: r.zone_id, payload: r.soil_moisture_pct };\nif (e.sensor_snapshots.temp_humidity.status !== \"FAULT\") {\n    out[13] = { topic: r.zone_id, payload: r.ambient_temp_c };\n}\n\nconst time = new Date(r.recorded_at).toLocaleTimeString(\"en-GB\");\nconst rows = e.alerts.map(a => ({\n    Time: time, Zone: r.zone_id, Severity: a.severity, Alert: a.message\n}));\nconst history = rows.concat(context.get(\"alerts\") || []).slice(0, 10);\ncontext.set(\"alerts\", history);\nout[14] = { payload: history };\n\nreturn out;",
-        "outputs": 15,
-        "noerr": 0,
-        "initialize": "",
-        "finalize": "",
-        "libs": [],
-        "x": 1230,
-        "y": 410,
-        "wires": [
-            [
-                "sfui_status_a"
-            ],
-            [
-                "sfui_health_a"
-            ],
-            [
-                "sfui_moist_a"
-            ],
-            [
-                "sfui_sensor_a"
-            ],
-            [
-                "sfui_status_b"
-            ],
-            [
-                "sfui_health_b"
-            ],
-            [
-                "sfui_moist_b"
-            ],
-            [
-                "sfui_sensor_b"
-            ],
-            [
-                "sfui_status_c"
-            ],
-            [
-                "sfui_health_c"
-            ],
-            [
-                "sfui_moist_c"
-            ],
-            [
-                "sfui_sensor_c"
-            ],
-            [
-                "sfui_chart_m"
-            ],
-            [
-                "sfui_chart_t"
-            ],
-            [
-                "sfui_alerts"
-            ]
-        ]
-    },
-    {
-        "id": "sfdemo_group",
-        "type": "ui-group",
-        "name": "Demo controls (simulated data)",
-        "page": "sfui_page",
-        "width": "12",
-        "height": "1",
-        "order": 1,
-        "showTitle": true,
-        "className": "",
-        "visible": "true",
-        "disabled": "false",
-        "groupType": "default"
-    },
-    {
-        "z": "fe9579c812a7dba8",
-        "group": "sfdemo_group",
-        "id": "sfdemo_zone",
-        "type": "ui-dropdown",
-        "name": "Demo zone",
-        "label": "Zone",
-        "tooltip": "",
-        "order": 1,
-        "width": 6,
-        "height": 1,
-        "passthru": false,
-        "multiple": false,
-        "chips": false,
-        "clearable": false,
-        "options": [
-            {
-                "label": "A - Lettuce",
-                "value": "zone-a",
-                "type": "str"
-            },
-            {
-                "label": "B - Chili",
-                "value": "zone-b",
-                "type": "str"
-            },
-            {
-                "label": "C - Durian",
-                "value": "zone-c",
-                "type": "str"
-            }
-        ],
-        "payload": "",
-        "topic": "zone",
-        "topicType": "str",
-        "className": "",
-        "typeIsComboBox": false,
-        "msgTrigger": "onChange",
-        "x": 200,
-        "y": 780,
-        "wires": [
-            [
-                "sfdemo_build"
-            ]
-        ]
-    },
-    {
-        "z": "fe9579c812a7dba8",
-        "group": "sfdemo_group",
-        "id": "sfdemo_auto",
-        "type": "ui-switch",
-        "name": "Auto demo",
-        "label": "Auto demo (every 5 s)",
-        "order": 2,
-        "width": 6,
-        "height": 1,
-        "passthru": false,
-        "decouple": false,
-        "topic": "auto",
-        "topicType": "str",
-        "style": "",
-        "className": "",
-        "layout": "row-spread",
-        "clickableArea": "line",
-        "onvalue": "true",
-        "onvalueType": "bool",
-        "onicon": "",
-        "oncolor": "",
-        "offvalue": "false",
-        "offvalueType": "bool",
-        "officon": "",
-        "offcolor": "",
-        "x": 200,
-        "y": 820,
-        "wires": [
-            [
-                "sfdemo_build"
-            ]
-        ]
-    },
-    {
-        "z": "fe9579c812a7dba8",
-        "group": "sfdemo_group",
-        "id": "sfdemo_btn0",
-        "type": "ui-button",
-        "name": "Normal",
-        "label": "Normal",
-        "order": 3,
-        "width": 2,
-        "height": 1,
-        "emulateClick": false,
-        "tooltip": "",
-        "color": "",
-        "bgcolor": "#2e7d32",
-        "className": "",
-        "icon": "",
-        "iconPosition": "left",
-        "payload": "normal",
-        "payloadType": "str",
-        "topic": "scenario",
-        "topicType": "str",
-        "buttonColor": "#2e7d32",
-        "textColor": "#ffffff",
-        "iconColor": "",
-        "enableClick": true,
-        "enablePointerdown": false,
-        "enablePointerup": false,
-        "x": 200,
-        "y": 860,
-        "wires": [
-            [
-                "sfdemo_build"
-            ]
-        ]
-    },
-    {
-        "z": "fe9579c812a7dba8",
-        "group": "sfdemo_group",
-        "id": "sfdemo_btn1",
-        "type": "ui-button",
-        "name": "Heatwave",
-        "label": "Heatwave",
-        "order": 4,
-        "width": 2,
-        "height": 1,
-        "emulateClick": false,
-        "tooltip": "",
-        "color": "",
-        "bgcolor": "#e65100",
-        "className": "",
-        "icon": "",
-        "iconPosition": "left",
-        "payload": "drought_heatwave",
-        "payloadType": "str",
-        "topic": "scenario",
-        "topicType": "str",
-        "buttonColor": "#e65100",
-        "textColor": "#ffffff",
-        "iconColor": "",
-        "enableClick": true,
-        "enablePointerdown": false,
-        "enablePointerup": false,
-        "x": 200,
-        "y": 900,
-        "wires": [
-            [
-                "sfdemo_build"
-            ]
-        ]
-    },
-    {
-        "z": "fe9579c812a7dba8",
-        "group": "sfdemo_group",
-        "id": "sfdemo_btn2",
-        "type": "ui-button",
-        "name": "Overwatering",
-        "label": "Overwatering",
-        "order": 5,
-        "width": 2,
-        "height": 1,
-        "emulateClick": false,
-        "tooltip": "",
-        "color": "",
-        "bgcolor": "#1565c0",
-        "className": "",
-        "icon": "",
-        "iconPosition": "left",
-        "payload": "overwatering",
-        "payloadType": "str",
-        "topic": "scenario",
-        "topicType": "str",
-        "buttonColor": "#1565c0",
-        "textColor": "#ffffff",
-        "iconColor": "",
-        "enableClick": true,
-        "enablePointerdown": false,
-        "enablePointerup": false,
-        "x": 200,
-        "y": 940,
-        "wires": [
-            [
-                "sfdemo_build"
-            ]
-        ]
-    },
-    {
-        "z": "fe9579c812a7dba8",
-        "group": "sfdemo_group",
-        "id": "sfdemo_btn3",
-        "type": "ui-button",
-        "name": "Acidic soil",
-        "label": "Acidic soil",
-        "order": 6,
-        "width": 2,
-        "height": 1,
-        "emulateClick": false,
-        "tooltip": "",
-        "color": "",
-        "bgcolor": "#6a1b9a",
-        "className": "",
-        "icon": "",
-        "iconPosition": "left",
-        "payload": "nutrient_acidic_drift",
-        "payloadType": "str",
-        "topic": "scenario",
-        "topicType": "str",
-        "buttonColor": "#6a1b9a",
-        "textColor": "#ffffff",
-        "iconColor": "",
-        "enableClick": true,
-        "enablePointerdown": false,
-        "enablePointerup": false,
-        "x": 200,
-        "y": 980,
-        "wires": [
-            [
-                "sfdemo_build"
-            ]
-        ]
-    },
-    {
-        "z": "fe9579c812a7dba8",
-        "group": "sfdemo_group",
-        "id": "sfdemo_btn4",
-        "type": "ui-button",
-        "name": "Sensor fault",
-        "label": "Sensor fault",
-        "order": 7,
-        "width": 4,
-        "height": 1,
-        "emulateClick": false,
-        "tooltip": "",
-        "color": "",
-        "bgcolor": "#c62828",
-        "className": "",
-        "icon": "",
-        "iconPosition": "left",
-        "payload": "sensor_fault",
-        "payloadType": "str",
-        "topic": "scenario",
-        "topicType": "str",
-        "buttonColor": "#c62828",
-        "textColor": "#ffffff",
-        "iconColor": "",
-        "enableClick": true,
-        "enablePointerdown": false,
-        "enablePointerup": false,
-        "x": 200,
-        "y": 1020,
-        "wires": [
-            [
-                "sfdemo_build"
-            ]
-        ]
-    },
-    {
-        "id": "sfdemo_timer",
-        "type": "inject",
-        "z": "fe9579c812a7dba8",
-        "name": "Demo timer",
-        "props": [
-            {
-                "p": "topic",
-                "vt": "str"
-            }
-        ],
-        "repeat": "5",
-        "crontab": "",
-        "once": false,
-        "onceDelay": 0.1,
-        "topic": "tick",
-        "x": 200,
-        "y": 1080,
-        "wires": [
-            [
-                "sfdemo_build"
-            ]
-        ]
-    },
-    {
-        "id": "sfdemo_build",
-        "type": "function",
-        "z": "fe9579c812a7dba8",
-        "name": "Build Demo Request (JS)",
-        "func": "// Builds a request for the backend simulator. All readings here are simulated.\nif (msg.topic === \"zone\") { flow.set(\"demoZone\", msg.payload); return null; }\nif (msg.topic === \"auto\") { flow.set(\"demoAuto\", msg.payload); return null; }\n\nlet zone = flow.get(\"demoZone\") || \"zone-a\";\nlet scenario = msg.payload;\n\nif (msg.topic === \"tick\") {\n    if (!flow.get(\"demoAuto\")) return null;\n    const step = flow.get(\"demoStep\") || 0;\n    flow.set(\"demoStep\", step + 1);\n    zone = [\"zone-a\", \"zone-b\", \"zone-c\"][step % 3];\n    // Mostly normal readings, with a problem now and then\n    const problems = [\"drought_heatwave\", \"overwatering\", \"nutrient_acidic_drift\", \"sensor_fault\"];\n    scenario = Math.random() < 0.7 ? \"normal\" : problems[Math.floor(Math.random() * problems.length)];\n}\n\nreturn { headers: { \"Content-Type\": \"application/json\" }, payload: { zone_id: zone, scenario } };",
-        "outputs": 1,
-        "noerr": 0,
-        "x": 480,
-        "y": 920,
-        "wires": [
-            [
-                "sfdemo_post"
-            ]
-        ]
-    },
-    {
-        "id": "sfdemo_post",
-        "type": "http request",
-        "z": "fe9579c812a7dba8",
-        "name": "POST Simulator Tick",
-        "method": "POST",
-        "ret": "obj",
-        "paytoqs": "ignore",
-        "url": "http://127.0.0.1:8000/api/v1/simulation/tick",
-        "tls": "",
-        "persist": false,
-        "proxy": "",
-        "authType": "",
-        "x": 720,
-        "y": 920,
-        "wires": [
-            [
-                "c9945626e196a8f6"
-            ]
-        ]
-    },
-    {
-        "id": "sfjava_health_inj",
-        "type": "inject",
-        "z": "fe9579c812a7dba8",
-        "name": "Check Java 17 Analytics Health",
-        "props": [
-            {
-                "p": "payload"
-            }
-        ],
-        "repeat": "",
-        "crontab": "",
-        "once": false,
-        "onceDelay": 0.1,
-        "topic": "",
-        "payload": "",
-        "payloadType": "str",
-        "x": 190,
-        "y": 105,
-        "wires": [
-            [
-                "sfjava_health_req"
-            ]
-        ]
-    },
-    {
-        "id": "sfjava_health_req",
-        "type": "http request",
-        "z": "fe9579c812a7dba8",
-        "name": "GET Java /analytics/health",
-        "method": "GET",
-        "ret": "obj",
-        "paytoqs": "ignore",
-        "url": "http://127.0.0.1:8081/api/v1/analytics/health",
-        "tls": "",
-        "persist": false,
-        "proxy": "",
-        "authType": "",
-        "x": 460,
-        "y": 105,
-        "wires": [
-            [
-                "sfjava_health_dbg"
-            ]
-        ]
-    },
-    {
-        "id": "sfjava_health_dbg",
-        "type": "debug",
-        "z": "fe9579c812a7dba8",
-        "name": "Java 17 Health Status",
-        "active": true,
-        "tosidebar": true,
-        "console": false,
-        "tostatus": false,
-        "complete": "payload",
-        "targetType": "msg",
-        "x": 720,
-        "y": 105,
-        "wires": []
-    },
-    {
-        "id": "sfjava_prep",
-        "type": "function",
-        "z": "fe9579c812a7dba8",
-        "name": "Prepare Java Ingest (JS)",
-        "func": "return {\n    headers: { \"Content-Type\": \"application/json\" },\n    payload: msg.payload\n};",
-        "outputs": 1,
-        "noerr": 0,
-        "x": 1250,
-        "y": 500,
-        "wires": [
-            [
-                "sfjava_post_ingest"
-            ]
-        ]
-    },
-    {
-        "id": "sfjava_post_ingest",
-        "type": "http request",
-        "z": "fe9579c812a7dba8",
-        "name": "POST Java 17 Stream Analytics",
-        "method": "POST",
-        "ret": "obj",
-        "paytoqs": "ignore",
-        "url": "http://127.0.0.1:8081/api/v1/analytics/ingest",
-        "tls": "",
-        "persist": false,
-        "proxy": "",
-        "authType": "",
-        "x": 1270,
-        "y": 550,
-        "wires": [
-            [
-                "sfjava_fmt"
-            ]
-        ]
-    },
-    {
-        "id": "sfjava_fmt",
-        "type": "function",
-        "z": "fe9579c812a7dba8",
-        "name": "Format Java Analytics UI (JS)",
-        "func": "const s = msg.payload;\nif (!s || typeof s.total_events_processed !== \"number\") {\n    return [\n        { payload: \"Java 17 Analytics offline (start java_analytics/run_java.ps1 on Port 8081)\" },\n        null,\n        null\n    ];\n}\n\nconst kpiLine = `Events Processed: ${s.total_events_processed} | `\n    + `Active Zones: ${s.active_zones_count} | `\n    + `Farm Avg Health: ${s.farm_avg_health_index}/100 | `\n    + `Cumulative Water: ${s.farm_total_water_liters} L | `\n    + `Critical Events: ${s.farm_total_critical_events}`;\n\nconst rows = (s.zone_summaries || []).map(z => ({\n    Zone: z.zone_id,\n    Crop: z.crop_name,\n    Readings: z.total_readings,\n    \"Avg Health\": z.avg_health_index,\n    \"Avg Moisture (%)\": z.avg_moisture_pct,\n    \"Avg Temp (C)\": z.avg_temp_c,\n    \"Avg VPD (kPa)\": z.avg_vpd_kpa,\n    \"Water Used (L)\": z.total_water_liters,\n    \"Critical\": z.critical_events,\n    \"Stability (%)\": z.stability_score_pct,\n    \"Latest Status\": (z.latest_status || \"\").replace(/_/g, \" \")\n}));\n\nreturn [\n    { payload: kpiLine },\n    { payload: rows },\n    { payload: s }\n];",
-        "outputs": 3,
-        "noerr": 0,
-        "x": 1270,
-        "y": 610,
-        "wires": [
-            [
-                "sfjava_kpi_text"
-            ],
-            [
-                "sfjava_table"
-            ],
-            [
-                "sfjava_dbg"
-            ]
-        ]
-    },
-    {
-        "id": "sfjava_dbg",
-        "type": "debug",
-        "z": "fe9579c812a7dba8",
-        "name": "4. Java 17 Stream Analytics",
-        "active": true,
-        "tosidebar": true,
-        "console": false,
-        "tostatus": false,
-        "complete": "payload",
-        "targetType": "msg",
-        "x": 1560,
-        "y": 790,
-        "wires": []
-    },
-    {
-        "id": "sfjava_group",
-        "type": "ui-group",
-        "name": "Java 17 Functional Stream Analytics (Rolling Per-Zone KPIs)",
-        "page": "sfui_page",
-        "width": "12",
-        "height": "1",
-        "order": 8,
-        "showTitle": true,
-        "className": "",
-        "visible": "true",
-        "disabled": "false",
-        "groupType": "default"
-    },
-    {
-        "id": "sfjava_kpi_text",
-        "type": "ui-text",
-        "z": "fe9579c812a7dba8",
-        "group": "sfjava_group",
-        "order": 1,
-        "width": 9,
-        "height": 1,
-        "name": "sfjava_kpi_text",
-        "label": "Farm-Wide Stream KPIs",
-        "format": "{{msg.payload}}",
-        "layout": "row-spread",
-        "style": false,
-        "wrapText": true,
-        "className": "",
-        "x": 1560,
-        "y": 710,
-        "wires": []
-    },
-    {
-        "id": "sfjava_reset_btn",
-        "type": "ui-button",
-        "z": "fe9579c812a7dba8",
-        "group": "sfjava_group",
-        "name": "Reset Java Analytics",
-        "label": "Reset Analytics Window",
-        "order": 2,
-        "width": 3,
-        "height": 1,
-        "emulateClick": false,
-        "tooltip": "Calls POST /api/v1/analytics/reset on the Java 17 microservice",
-        "color": "",
-        "bgcolor": "#455a64",
-        "className": "",
-        "icon": "",
-        "iconPosition": "left",
-        "payload": "{}",
-        "payloadType": "json",
-        "topic": "reset",
-        "topicType": "str",
-        "buttonColor": "#455a64",
-        "textColor": "#ffffff",
-        "iconColor": "",
-        "enableClick": true,
-        "enablePointerdown": false,
-        "enablePointerup": false,
-        "x": 980,
-        "y": 670,
-        "wires": [
-            [
-                "sfjava_post_reset"
-            ]
-        ]
-    },
-    {
-        "id": "sfjava_post_reset",
-        "type": "http request",
-        "z": "fe9579c812a7dba8",
-        "name": "POST Java /analytics/reset",
-        "method": "POST",
-        "ret": "obj",
-        "paytoqs": "ignore",
-        "url": "http://127.0.0.1:8081/api/v1/analytics/reset",
-        "tls": "",
-        "persist": false,
-        "proxy": "",
-        "authType": "",
-        "x": 1260,
-        "y": 670,
-        "wires": [
-            [
-                "sfjava_fmt"
-            ]
-        ]
-    },
-    {
-        "id": "sfjava_table",
-        "type": "ui-table",
-        "z": "fe9579c812a7dba8",
-        "group": "sfjava_group",
-        "name": "sfjava_table",
-        "label": "",
-        "order": 3,
-        "width": 12,
         "height": 5,
-        "maxrows": 0,
-        "passthru": false,
-        "autocols": true,
-        "showSearch": false,
-        "deselect": true,
-        "selectionType": "none",
-        "columns": [],
-        "mobileBreakpoint": "sm",
-        "mobileBreakpointType": "defaults",
-        "action": "replace",
         "className": "",
-        "x": 1560,
-        "y": 750,
+        "interpolation": "bezier",
+        "x": 1620,
+        "y": 540,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "sfui_bottom_tabs",
+        "type": "ui-template",
+        "z": "fe9579c812a7dba8",
+        "group": "sfjava_dsp_group",
+        "page": "",
+        "ui": "",
+        "name": "Tabbed Signal Filter & Alerts",
+        "order": 1,
+        "width": 12,
+        "height": 6,
+        "head": "",
+        "format": "<template>\n  <div class=\"ae-tabs-card\">\n    <div class=\"ae-tabs-hdr\">\n      <div class=\"ae-tabs-left\">\n        <button\n          :class=\"['ae-tab-pill', activeTab === 'filter' ? 'active' : '']\"\n          @click=\"activeTab = 'filter'\"\n        >\n          \u2699 Signal Filter\n        </button>\n        <button\n          :class=\"['ae-tab-pill', activeTab === 'alerts' ? 'active' : '']\"\n          @click=\"activeTab = 'alerts'\"\n        >\n          \ud83d\udd14 Alert Feed\n          <span v-if=\"alerts.length\" class=\"ae-cnt-badge\">{{ alerts.length }}</span>\n        </button>\n      </div>\n\n      <div v-if=\"dsp && !dsp.offline\" class=\"ae-meta-pills\">\n        <span class=\"ae-mpill indigo\">Reading #{{ dsp.seq }}</span>\n        <span class=\"ae-mpill green\">{{ dsp.zoneName }}</span>\n        <span class=\"ae-mpill\">{{ dsp.scenarioName }}</span>\n      </div>\n    </div>\n\n    <div v-if=\"activeTab === 'filter'\">\n      <div v-if=\"!dsp\" class=\"ae-empty\">Trigger any scenario above to view 7-sample noise filtering.</div>\n      <div v-else-if=\"dsp.offline\" class=\"ae-err\">\u26a0 {{ dsp.error }}</div>\n      <div v-else class=\"ae-tbl-wrap\">\n        <table class=\"ae-tbl\">\n          <thead>\n            <tr>\n              <th>Sensor Channel</th>\n              <th>Raw Samples (7x)</th>\n              <th>Raw Average</th>\n              <th>Filtered Output</th>\n              <th>Noise Removed</th>\n            </tr>\n          </thead>\n          <tbody>\n            <tr v-for=\"r in dsp.rows\" :key=\"r.sensor\">\n              <td class=\"ae-td-strong\">{{ r.sensor }} <span class=\"ae-u\">({{ r.unit }})</span></td>\n              <td>\n                <span v-if=\"r.fault\" class=\"ae-chip-red\">\u26a0 Wire Fault (-18.50)</span>\n                <code v-else class=\"ae-code\">{{ r.raw }}</code>\n              </td>\n              <td>\n                <span v-if=\"r.fault\" class=\"ae-muted\">\u2014</span>\n                <span v-else class=\"ae-strike\">{{ r.rawMean }} {{ r.unit }}</span>\n              </td>\n              <td>\n                <span v-if=\"r.fault\" class=\"ae-chip-red\">{{ r.filtered }} {{ r.unit }}</span>\n                <span v-else class=\"ae-chip-green\">{{ r.filtered }} {{ r.unit }}</span>\n              </td>\n              <td>\n                <span v-if=\"r.fault\" class=\"ae-muted\">Safety Lockout</span>\n                <span v-else class=\"ae-chip-indigo\">\u25bc {{ r.removed }} {{ r.unit }}</span>\n              </td>\n            </tr>\n          </tbody>\n        </table>\n      </div>\n    </div>\n\n    <div v-else>\n      <div v-if=\"alerts.length === 0\" class=\"ae-empty-ok\">\n        \u2713 No active alerts \u2014 all farm zones are operating within optimal thresholds.\n      </div>\n      <div v-else class=\"ae-alist\">\n        <div v-for=\"(a, i) in alerts\" :key=\"i\" :class=\"['ae-arow', 'sev-' + a.severity]\">\n          <div class=\"ae-arow-top\">\n            <div class=\"ae-arow-badges\">\n              <span :class=\"['ae-sbadge', 'b-' + a.severity]\">{{ a.severity }}</span>\n              <span class=\"ae-azone\">{{ a.zone }}</span>\n              <span class=\"ae-acat\">{{ a.category }}</span>\n            </div>\n            <span class=\"ae-atime\">{{ a.time }}</span>\n          </div>\n          <div class=\"ae-amsg\">{{ a.message }}</div>\n          <div v-if=\"a.action\" class=\"ae-aact\">\u21b3 {{ a.action }}</div>\n        </div>\n      </div>\n    </div>\n  </div>\n</template>\n<script>\nexport default {\n  data() {\n    return {\n      activeTab: 'filter',\n      dsp: null,\n      alerts: []\n    }\n  },\n  watch: {\n    msg: {\n      immediate: true,\n      handler(m) {\n        if (!m || !m.payload) return;\n        if (m.topic === 'dsp') {\n          this.dsp = m.payload;\n        } else if (m.topic === 'alerts' && Array.isArray(m.payload)) {\n          this.alerts = m.payload;\n        }\n      }\n    }\n  }\n}\n</script>\n<style scoped>\n.ae-tabs-card { padding: 2px 4px 6px 4px; }\n.ae-tabs-hdr {\n  display: flex; align-items: center; justify-content: space-between;\n  gap: 10px; flex-wrap: wrap; margin-bottom: 12px;\n}\n.ae-tabs-left { display: flex; align-items: center; gap: 8px; }\n.ae-tab-pill {\n  display: inline-flex; align-items: center; gap: 6px;\n  border: 1px solid #e2e5f3; background: #f6f7fc; color: #4a5073;\n  font-size: 0.78rem; font-weight: 700; padding: 7px 14px;\n  border-radius: 9px; cursor: pointer; transition: all 0.15s ease;\n}\n.ae-tab-pill.active {\n  background: #5b50e6; color: #ffffff; border-color: #5b50e6;\n  box-shadow: 0 3px 10px rgba(91, 80, 230, 0.28);\n}\n.ae-cnt-badge {\n  background: #e03131; color: #ffffff; font-size: 0.68rem;\n  padding: 1px 6px; border-radius: 999px; font-weight: 800;\n}\n.ae-meta-pills { display: flex; gap: 6px; flex-wrap: wrap; }\n.ae-mpill {\n  font-size: 0.73rem; font-weight: 700; padding: 3px 10px;\n  border-radius: 999px; background: #f1f3f9; color: #475569;\n}\n.ae-mpill.indigo { background: #eef0ff; color: #4338ca; }\n.ae-mpill.green  { background: #dcfce7; color: #15803d; }\n\n.ae-tbl-wrap { overflow-x: auto; }\n.ae-tbl { width: 100%; border-collapse: collapse; font-size: 0.80rem; }\n.ae-tbl th {\n  text-align: left; padding: 8px 10px; color: #7c849d;\n  font-size: 0.71rem; font-weight: 700; text-transform: uppercase;\n  border-bottom: 1px solid #eceef6;\n}\n.ae-tbl td { padding: 8px 10px; border-bottom: 1px solid #f4f5fa; }\n.ae-td-strong { font-weight: 700; color: #171c8f; white-space: nowrap; }\n.ae-u { color: #8c93a8; font-weight: 500; font-size: 0.73rem; }\n.ae-code {\n  font-family: Consolas, monospace; font-size: 0.74rem; color: #475569;\n  background: #f7f8fc; padding: 2px 7px; border-radius: 5px; border: 1px solid #e6e8f2;\n}\n.ae-strike { color: #94a3b8; text-decoration: line-through; }\n.ae-chip-green  { background: #e6f7ed; color: #159947; font-weight: 800; padding: 2px 10px; border-radius: 999px; }\n.ae-chip-indigo { background: #eef0ff; color: #4338ca; font-weight: 700; padding: 2px 9px; border-radius: 999px; font-size: 0.74rem; }\n.ae-chip-red    { background: #ffe8e8; color: #e03131; font-weight: 800; padding: 2px 10px; border-radius: 999px; font-size: 0.74rem; }\n.ae-muted { color: #94a3b8; font-size: 0.75rem; }\n\n.ae-empty { padding: 14px; text-align: center; color: #8c93a8; font-size: 0.82rem; }\n.ae-empty-ok { padding: 14px; text-align: center; color: #159947; background: #f0fdf4; border-radius: 10px; font-weight: 700; font-size: 0.82rem; }\n.ae-err { padding: 12px; background: #fff5f5; color: #e03131; border-radius: 10px; font-weight: 700; }\n\n.ae-alist { display: flex; flex-direction: column; gap: 8px; max-height: 290px; overflow-y: auto; }\n.ae-arow { padding: 9px 12px; border-radius: 9px; border-left: 4px solid #cbd5e1; background: #f8f9fc; }\n.ae-arow.sev-CRITICAL { background: #fff5f5; border-left-color: #e03131; }\n.ae-arow.sev-WARNING  { background: #fffbeb; border-left-color: #f08c00; }\n.ae-arow.sev-INFO     { background: #f0f4ff; border-left-color: #5b50e6; }\n.ae-arow-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }\n.ae-arow-badges { display: flex; align-items: center; gap: 7px; }\n.ae-sbadge { font-size: 0.67rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; color: #fff; }\n.b-CRITICAL { background: #e03131; }\n.b-WARNING  { background: #f08c00; }\n.b-INFO     { background: #5b50e6; }\n.ae-azone { font-weight: 800; font-size: 0.79rem; color: #171c8f; }\n.ae-acat  { font-size: 0.69rem; color: #64748b; font-weight: 600; }\n.ae-atime { font-size: 0.72rem; color: #8c93a8; font-family: Consolas, monospace; }\n.ae-amsg  { font-size: 0.81rem; color: #1e293b; }\n.ae-aact  { font-size: 0.74rem; color: #475569; margin-top: 2px; }\n</style>",
+        "storeOutMessages": true,
+        "passthru": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 1620,
+        "y": 595,
         "wires": [
             []
         ]

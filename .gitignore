@@ -10,11 +10,13 @@ venv/
 docs/MEMBER2_PRESENTATION_SLIDES_AND_SCRIPT.md
 docs/PROJECT_END_TO_END_FLOW_EXPLANATION.md
 docs/PROJECT_END_TO_END_FLOW_EXPLANATION.pdf
+docs/CPT316_Assignment2_Presentation.html
+docs/CPT316_Assignment2_Presentation.pdf
 
 # Node-RED & Java build artifacts
 node_modules/
 package-lock.json
-java_analytics/bin/
+java_edge/bin/
 nodered/.*.backup
 .config.*.json*
 settings.js

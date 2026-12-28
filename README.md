@@ -5,14 +5,20 @@
 
 ---
 
-## 3 Programming Languages & 3 Paradigms Applied
+## End-to-End 3-Language & 3-Paradigm Pipeline
 
-| Platform Tier | Programming Language | Runtime / Implementation | Programming Paradigm | Team Role |
+```text
+[Tier 1: Java 17 (:8081)]              [Tier 2: Node-RED JS (:1880)]            [Tier 3: Python 3 (:8000)]
+Functional Edge Sensor & DSP    --->   Event-Driven Gateway & Dashboard  --->   OOP Agronomic Decision Engine
+(7-sample noisy bursts +               (Routes clean telemetry, fans out        (Encapsulated Sensors, Tetens VPD,
+ DoubleStream EMI spike filter)         actuators/alerts & renders UI)           Polymorphic Crops & Actuators)
+```
+
+| Architectural Tier | Programming Language | Runtime / Implementation | Programming Paradigm | Essential Responsibility |
 | :--- | :--- | :--- | :--- | :--- |
-| **1. IoT Telemetry Gateway & Live Dashboard** | **JavaScript** *(Compulsory)* | **Node-RED** (Node.js V8 + FlowFuse Dashboard 2.0, `Port 1880`) | **Event-Driven / Flow-Based Programming** (asynchronous message routing & reactive UI streams) | **Member 1 & Member 3** |
-| **2. Agronomic Decision & Simulation Engine** | **Python 3** | CPython + `FastAPI` & `Pydantic v2` (`Port 8000`) | **Object-Oriented Programming (OOP)** (`ABC` abstraction, encapsulation, inheritance, runtime polymorphism) | **Member 2** |
-| **3. Rolling Farm Analytics Microservice** | **Java 17** | HotSpot JVM + JDK `HttpServer` (`Port 8081`, zero external JARs) | **Functional Programming** (immutable `record`s, `Predicate`/`Function` lambdas, declarative `Stream` pipelines) | **Member 3** |
-| **4. Cross-Platform QA & Contract Verification** | **Python + Java** | `unittest` + Java 17 Automated Test Suite | End-to-End Multi-Platform Contract & Fault-Isolation Verification | **Member 4** |
+| **Tier 1: Edge Sensor & Signal Filter** | **Java 17** | HotSpot JVM + JDK `HttpServer` (`Port 8081`, zero external JARs) | **Functional Programming** (immutable `record`s + `DoubleStream` trimmed-mean DSP) | Simulates 7-sample raw hardware bursts with relay EMI spikes and filters out noise before data enters the farm bus |
+| **Tier 2: IoT Gateway & Live UI** | **JavaScript** *(Compulsory)* | **Node-RED** (Node.js V8 + FlowFuse Dashboard 2.0, `Port 1880`) | **Event-Driven / Flow-Based Programming** | Orchestrates asynchronous HTTP handoffs, conditional critical-alert routing, and real-time multi-zone UI rendering |
+| **Tier 3: Core Agronomic Engine** | **Python 3** | CPython + `FastAPI` & `Pydantic v2` (`Port 8000`) | **Object-Oriented Programming (OOP)** (`ABC` abstraction, encapsulation, inheritance, runtime polymorphism) | Maintains stateful `FarmZone` histories, computes Tetens VPD physics, enforces fault interlocks, and issues polymorphic crop/actuator commands |
 
 ---
 
@@ -20,27 +26,27 @@
 
 ```text
 CPT316_Assignment2/
-├── nodered/                                        # Platform 1: Compulsory JavaScript on Node-RED + Dashboard
-│   ├── flows.json                                  # Complete Node-RED flow (Python REST + Java 17 REST + UI)
+├── java_edge/                                      # Tier 1: Java 17 Functional Edge Sensor & DSP Filter
+│   ├── src/farm/edge/EdgeSignalFilterEngine.java   # Immutable records & DoubleStream trimmed-mean filter
+│   ├── src/farm/edge/EdgeSensorServer.java         # Zero-dependency JDK 17 HttpServer (Port 8081)
+│   ├── src/farm/edge/EdgeSensorTest.java           # Automated Java 17 DSP & HTTP unit tests (5 tests)
+│   ├── run_java.ps1                                # One-command build, test & run helper
+│   └── README.md                                   # Tier 1 edge signal processing guide
+├── nodered/                                        # Tier 2: Compulsory JavaScript on Node-RED + Dashboard
+│   ├── flows.json                                  # Complete 3-tier flow (Java :8081 -> Node-RED -> Python :8000)
 │   ├── flows_dashboard.json                        # Mirror export of the complete flow & Dashboard 2.0 layout
 │   └── README.md                                   # Node-RED setup, flow stages & live demo scenario guide
-├── backend/                                        # Platform 2: Python 3 Object-Oriented Agronomic Engine
+├── backend/                                        # Tier 3: Python 3 Object-Oriented Agronomic Engine
 │   ├── __init__.py
 │   ├── models.py                                   # OOP Domain Classes (Sensor, CropProfile, Actuator, FarmZone)
 │   ├── engine.py                                   # SmartFarmEngine & MockTelemetrySimulator
 │   ├── schemas.py                                  # Pydantic v2 Request/Response JSON Contracts
 │   ├── app.py                                      # FastAPI REST Endpoints & CORS configuration
-│   ├── main.py                                     # CLI & HTTP Server Entrypoint
+│   ├── main.py                                     # CLI & HTTP Server Entrypoint (auto-reclaims Port 8000)
 │   ├── requirements.txt                            # Python dependencies
-│   └── test_backend.py                             # OOP, FastAPI & Cross-Language Python->Java Tests (10 tests)
-├── java_analytics/                                 # Platform 3: Java 17 Functional Stream Analytics Service
-│   ├── src/farm/analytics/FarmAnalyticsEngine.java # Immutable records, Predicates & Stream reduce pipelines
-│   ├── src/farm/analytics/FarmAnalyticsServer.java # Zero-dependency JDK 17 HttpServer REST microservice
-│   ├── src/farm/analytics/FarmAnalyticsTest.java   # Automated Java 17 Functional Stream & HTTP unit tests
-│   ├── run_java.ps1                                # One-command build, test & run helper (Port 8081)
-│   └── README.md                                   # Cross-platform Windows / macOS / Linux Java 17 guide
+│   └── test_backend.py                             # OOP, FastAPI & Live Java 17->Python Tests (10 tests)
 ├── contracts/                                      # Cross-Platform JSON Interface Contracts
-│   ├── API_CONTRACT_FOR_MEMBER1_AND_MEMBER3.md     # End-to-end Node-RED <-> Python <-> Java 17 contract spec
+│   ├── API_CONTRACT_FOR_MEMBER1_AND_MEMBER3.md     # End-to-end Java 17 -> Node-RED -> Python contract spec
 │   ├── telemetry_request.schema.json               # Formal Draft 2020-12 Inbound JSON Schema
 │   └── evaluation_response.schema.json             # Formal Draft 2020-12 Outbound JSON Schema
 ├── docs/                                           # Technical Documentation
@@ -53,26 +59,28 @@ CPT316_Assignment2/
 ## Quick Start Commands (3 Terminals)
 
 ```powershell
-# Terminal 1 — Start Python 3 OOP Core Backend (Port 8000)
+# Terminal 1 — Start Tier 1: Java 17 Functional Edge Sensor & DSP Filter (Port 8081)
+powershell -ExecutionPolicy Bypass -File java_edge/run_java.ps1
+
+# Terminal 2 — Start Tier 3: Python 3 OOP Core Agronomic Backend (Port 8000)
 python -m backend.main --host 0.0.0.0 --port 8000
 
-# Terminal 2 — Compile & Start Java 17 Functional Stream Analytics (Port 8081)
-powershell -ExecutionPolicy Bypass -File java_analytics/run_java.ps1
-
-# Terminal 3 — Start Node-RED & Live Smart Farm Dashboard (Port 1880)
+# Terminal 3 — Start Tier 2: Node-RED Gateway & Live Dashboard (Port 1880)
 .\node_modules\.bin\node-red -u . nodered/flows.json
 ```
 
-Open **`http://127.0.0.1:1880/dashboard/farm`** to use the live Dashboard Demo Controls and watch both the Python OOP decisions and Java 17 Functional Stream Analytics update in real time!
+Open **`http://127.0.0.1:1880/dashboard/farm`**:
+- Click **Normal**, **Heatwave**, **Overwatering**, **Acidic soil**, **Sensor fault**, or toggle **Auto demo (every 5 s)**.
+- **Java 17 (`:8081`)** generates noisy 7-sample hardware bursts and filters out relay EMI spikes (shown live in the **Java 17 Functional Edge Sensor & Signal Filter** DSP table), then **Node-RED (`:1880`)** routes the cleaned signal into **Python 3 (`:8000`)** to evaluate crop health, VPD, actuators, and safety alerts!
 
 ---
 
 ## Automated Unit & Cross-Language Tests
 
 ```powershell
-# Run Java 17 Functional Stream & HTTP microservice tests
-powershell -ExecutionPolicy Bypass -File java_analytics/run_java.ps1 -TestOnly
+# Run Java 17 Edge Sensor & DoubleStream DSP unit tests
+powershell -ExecutionPolicy Bypass -File java_edge/run_java.ps1 -TestOnly
 
-# Run Python OOP + FastAPI + Live Python->Java 17 cross-language integration tests
+# Run Python OOP + FastAPI + Live Java 17 -> Python cross-language integration tests
 python -m unittest discover -s backend -p "test_*.py" -v
 ```
