@@ -3,12 +3,12 @@
     "description": "A Node-RED Project",
     "version": "0.0.1",
     "dependencies": {
-        "@flowfuse/node-red-dashboard": "1.41.0"
+        "@flowfuse/node-red-dashboard": "~1.41.0"
     },
     "node-red": {
         "settings": {
-            "flowFile": "nodered/flows (1).json",
-            "credentialsFile": "nodered/flows (1)_cred.json"
+            "flowFile": "nodered/flows_dashboard.json",
+            "credentialsFile": "nodered/flows_cred.json"
         }
     }
 }

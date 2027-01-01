@@ -6,17 +6,30 @@ __pycache__/
 venv/
 .pytest_cache/
 
+# Java build artifacts
+*.class
+java_edge/bin/
+java_edge/out/
+
+# Node-RED / Node artifacts
+node_modules/
+package-lock.json
+nodered/.*.backup
+*.backup.json
+.config.*.json*
+settings.js
+
+# OS & editor temp files
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.tmp
+*.bak
+*.swp
+
 # Excluded per user request (keep local only, do not push to GitHub)
 docs/MEMBER2_PRESENTATION_SLIDES_AND_SCRIPT.md
 docs/PROJECT_END_TO_END_FLOW_EXPLANATION.md
 docs/PROJECT_END_TO_END_FLOW_EXPLANATION.pdf
 docs/CPT316_Assignment2_Presentation.html
 docs/CPT316_Assignment2_Presentation.pdf
-
-# Node-RED & Java build artifacts
-node_modules/
-package-lock.json
-java_edge/bin/
-nodered/.*.backup
-.config.*.json*
-settings.js

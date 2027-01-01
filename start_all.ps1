@@ -37,7 +37,7 @@ Write-Host "[2/3] Launching Python 3 OOP Core Backend (Port 8000)..." -Foregroun
 Start-Process powershell -WorkingDirectory $RepoRoot -ArgumentList @(
     "-NoExit",
     "-ExecutionPolicy", "Bypass",
-    "-Command", "`$Host.UI.RawUI.WindowTitle = 'Tier 3: Python OOP Backend (:8000)'; python -m backend.main --host 0.0.0.0 --port 8000"
+    "-Command", "`$Host.UI.RawUI.WindowTitle = 'Tier 3: Python OOP Backend (:8000)'; & 'C:\Users\HP\AppData\Local\Python\bin\python.exe' -m backend.main --host 0.0.0.0 --port 8000"
 )
 
 # 4. Launch Tier 2: Node-RED & Live Dashboard (Port 1880) in its own window
@@ -55,7 +55,7 @@ Write-Host "[3/3] Launching Node-RED Gateway & Dashboard (Port 1880)..." -Foregr
 Start-Process powershell -WorkingDirectory $RepoRoot -ArgumentList @(
     "-NoExit",
     "-ExecutionPolicy", "Bypass",
-    "-Command", "`$Host.UI.RawUI.WindowTitle = 'Tier 2: Node-RED & Dashboard (:1880)'; & '$NodeRedCmd' -u . nodered/flows.json"
+    "-Command", "`$Host.UI.RawUI.WindowTitle = 'Tier 2: Node-RED & Dashboard (:1880)'; & '$NodeRedCmd' -u . nodered/flows_dashboard.json"
 )
 
 Write-Host ""

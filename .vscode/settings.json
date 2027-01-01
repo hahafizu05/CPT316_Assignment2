@@ -1,0 +1,30 @@
+{
+    "python.defaultInterpreterPath": "C:\\Users\\HP\\AppData\\Local\\Python\\bin\\python.exe",
+    "python.testing.unittestEnabled": true,
+    "python.testing.pytestEnabled": false,
+    "python.testing.unittestArgs": [
+        "-s",
+        "./backend",
+        "-p",
+        "test_*.py",
+        "-v"
+    ],
+    "files.exclude": {
+        "**/__pycache__": true,
+        "**/*.pyc": true,
+        "**/*.class": true,
+        "**/java_edge/bin": true,
+        "**/java_edge/out": true,
+        "**/node_modules": true,
+        "**/.venv": true,
+        "**/*.backup.json": true
+    },
+    "search.exclude": {
+        "**/__pycache__": true,
+        "**/java_edge/bin": true,
+        "**/java_edge/out": true,
+        "**/node_modules": true,
+        "**/.venv": true,
+        "**/*.backup.json": true
+    }
+}

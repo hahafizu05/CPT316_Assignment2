@@ -1,0 +1,47 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Tier 1: Java 17 Edge Sensor (:8081)",
+            "type": "shell",
+            "command": "powershell -ExecutionPolicy Bypass -File java_edge/run_java.ps1",
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "dedicated" }
+        },
+        {
+            "label": "Tier 3: Python 3 OOP Backend (:8000)",
+            "type": "shell",
+            "command": "C:\\Users\\HP\\AppData\\Local\\Python\\bin\\python.exe -m backend.main --host 0.0.0.0 --port 8000",
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "dedicated" }
+        },
+        {
+            "label": "Tier 2: Node-RED Gateway & Dashboard (:1880)",
+            "type": "shell",
+            "command": "$nr = '.\\node_modules\\.bin\\node-red.cmd'; if (-not (Test-Path $nr)) { $nr = (Get-Command node-red -ErrorAction Stop).Source }; & $nr -u . nodered/flows_dashboard.json",
+            "options": { "cwd": "${workspaceFolder}", "shell": { "executable": "powershell.exe", "args": ["-NoProfile", "-Command"] } },
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "dedicated" }
+        },
+        {
+            "label": "Test: Java 17 Edge DSP (5 tests)",
+            "type": "shell",
+            "command": "powershell -ExecutionPolicy Bypass -File java_edge/run_java.ps1 -TestOnly",
+            "options": { "cwd": "${workspaceFolder}" },
+            "group": { "kind": "test", "isDefault": true },
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "shared" }
+        },
+        {
+            "label": "Test: Python 3 OOP + FastAPI + Integration (10 tests)",
+            "type": "shell",
+            "command": "C:\\Users\\HP\\AppData\\Local\\Python\\bin\\python.exe -m unittest discover -s backend -p \"test_*.py\" -v",
+            "options": { "cwd": "${workspaceFolder}" },
+            "group": "test",
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "shared" }
+        }
+    ]
+}

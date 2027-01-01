@@ -13,11 +13,11 @@
    ```
 2. **Terminal 2 — Python 3 OOP Core Backend (`Port 8000`):**
    ```powershell
-   python -m backend.main --host 0.0.0.0 --port 8000
+   C:\Users\HP\AppData\Local\Python\bin\python.exe -m backend.main --host 0.0.0.0 --port 8000
    ```
 3. **Terminal 3 — Node-RED & Live Dashboard (`Port 1880`):**
    ```powershell
-   .\node_modules\.bin\node-red -u . nodered/flows.json
+   .\node_modules\.bin\node-red -u . nodered/flows_dashboard.json
    ```
 
 Open **`http://127.0.0.1:1880/dashboard/farm`** (Live Dashboard) and **`http://127.0.0.1:1880`** (Flow Editor).
